@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eBilet - Profilim</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon">🎫</span>
+                    e<span>Bilet</span>
+                </a>
+                <div class="header-actions">
+                    <a href="index.html" class="cart-btn">🏠 Ana Sayfa</a>
+                    <button class="btn-register" onclick="handleLogout()">🚪 Çıkış Yap</button>
+                </div>
+            </div>
+        </div>
+        <nav>
+            <div class="container">
+                <ul>
+                    <li><a href="index.html"><span class="nav-icon">🏠</span> Ana Sayfa</a></li>
+                    <li><a href="odeme.html"><span class="nav-icon">💳</span> Ödeme</a></li>
+                    <li><a href="profil.html" class="active"><span class="nav-icon">👤</span> Profilim</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- SAYFA BAŞLIĞI -->
+    <section class="page-banner">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Ana Sayfa</a> / <span>Profilim</span>
+            </div>
+            <h1>👤 Profilim</h1>
+            <p>Hesap bilgilerinizi yönetin ve biletlerinizi görüntüleyin</p>
+        </div>
+    </section>
+
+    <!-- PROFİL İÇERİK -->
+    <section class="profile-section">
+        <div class="container">
+            <div class="profile-grid">
+
+                <!-- SOL: MENÜ -->
+                <div class="profile-sidebar">
+                    <div class="profile-avatar-card">
+                        <div class="avatar-circle" id="avatarCircle">AY</div>
+                        <h3 id="profileName">Ahmet Yılmaz</h3>
+                        <p id="profileEmail">ahmet@email.com</p>
+                        <span class="member-badge">⭐ Gold Üye</span>
+                    </div>
+
+                    <div class="profile-menu">
+                        <button class="profile-menu-item active" onclick="showProfileTab('dashboard', this)">
+                            📊 Genel Bakış
+                        </button>
+                        <button class="profile-menu-item" onclick="showProfileTab('tickets', this)">
+                            🎫 Biletlerim
+                        </button>
+                        <button class="profile-menu-item" onclick="showProfileTab('favorites', this)">
+                            ❤️ Favorilerim
+                        </button>
+                        <button class="profile-menu-item" onclick="showProfileTab('settings', this)">
+                            ⚙️ Hesap Ayarları
+                        </button>
+                        <button class="profile-menu-item" onclick="showProfileTab('security', this)">
+                            🔒 Güvenlik
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SAĞ: İÇERİK -->
+                <div class="profile-content">
+
+                    <!-- DASHBOARD -->
+                    <div class="profile-tab" id="tab-dashboard">
+                        <h2 class="profile-tab-title">📊 Genel Bakış</h2>
+
+                        <div class="dashboard-stats">
+                            <div class="dash-stat">
+                                <div class="dash-stat-icon">🎫</div>
+                                <div class="dash-stat-info">
+                                    <div class="dash-stat-number" id="totalTickets">12</div>
+                                    <div class="dash-stat-label">Toplam Bilet</div>
+                                </div>
+                            </div>
+                            <div class="dash-stat">
+                                <div class="dash-stat-icon">📅</div>
+                                <div class="dash-stat-info">
+                                    <div class="dash-stat-number" id="upcomingEvents">3</div>
+                                    <div class="dash-stat-label">Yaklaşan Etkinlik</div>
+                                </div>
+                            </div>
+                            <div class="dash-stat">
+                                <div class="dash-stat-icon">❤️</div>
+                                <div class="dash-stat-info">
+                                    <div class="dash-stat-number" id="totalFavs">5</div>
+                                    <div class="dash-stat-label">Favori</div>
+                                </div>
+                            </div>
+                            <div class="dash-stat">
+                                <div class="dash-stat-icon">💰</div>
+                                <div class="dash-stat-info">
+                                    <div class="dash-stat-number" id="totalSpent">₺4.250</div>
+                                    <div class="dash-stat-label">Toplam Harcama</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SON SİPARİŞLER -->
+                        <div class="checkout-card" style="margin-top:25px;">
+                            <div class="checkout-card-header">
+                                <h2>🕐 Son Siparişler</h2>
+                            </div>
+                            <div class="checkout-card-body">
+                                <div class="order-history" id="recentOrders">
+                                    <!-- JS ile doldurulacak -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BİLETLERİM -->
+                    <div class="profile-tab" id="tab-tickets" style="display:none;">
+                        <h2 class="profile-tab-title">🎫 Biletlerim</h2>
+
+                        <div class="ticket-filters">
+                            <button class="filter-tab active" onclick="filterTickets('all', this)">Tümü</button>
+                            <button class="filter-tab" onclick="filterTickets('upcoming', this)">Yaklaşan</button>
+                            <button class="filter-tab" onclick="filterTickets('past', this)">Geçmiş</button>
+                            <button class="filter-tab" onclick="filterTickets('cancelled', this)">İptal</button>
+                        </div>
+
+                        <div class="my-tickets" id="myTickets">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                    </div>
+
+                    <!-- FAVORİLERİM -->
+                    <div class="profile-tab" id="tab-favorites" style="display:none;">
+                        <h2 class="profile-tab-title">❤️ Favorilerim</h2>
+                        <div class="favorites-grid" id="favoritesGrid">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                    </div>
+
+                    <!-- HESAP AYARLARI -->
+                    <div class="profile-tab" id="tab-settings" style="display:none;">
+                        <h2 class="profile-tab-title">⚙️ Hesap Ayarları</h2>
+
+                        <div class="checkout-card">
+                            <div class="checkout-card-header">
+                                <h2>Kişisel Bilgiler</h2>
+                            </div>
+                            <div class="checkout-card-body">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Ad</label>
+                                        <input type="text" value="Ahmet" id="settingFirstName">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Soyad</label>
+                                        <input type="text" value="Yılmaz" id="settingLastName">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>E-posta</label>
+                                        <input type="email" value="ahmet@email.com" id="settingEmail">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Telefon</label>
+                                        <input type="tel" value="0532 123 45 67" id="settingPhone">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Doğum Tarihi</label>
+                                    <input type="date" value="1995-06-15" id="settingBirthdate">
+                                </div>
+                                <div class="form-group">
+                                    <label>Şehir</label>
+                                    <select class="sort-select" style="width:100%; padding:12px;" id="settingCity">
+                                        <option>İstanbul</option>
+                                        <option>Ankara</option>
+                                        <option>İzmir</option>
+                                        <option>Bursa</option>
+                                        <option>Antalya</option>
+                                    </select>
+                                </div>
+                                <button class="btn-confirm" onclick="saveSettings()">💾 Değişiklikleri Kaydet</button>
+                            </div>
+                        </div>
+
+                        <!-- BİLDİRİM AYARLARI -->
+                        <div class="checkout-card" style="margin-top:25px;">
+                            <div class="checkout-card-header">
+                                <h2>🔔 Bildirim Ayarları</h2>
+                            </div>
+                            <div class="checkout-card-body">
+                                <div class="toggle-row">
+                                    <div>
+                                        <h4>E-posta Bildirimleri</h4>
+                                        <p>Yeni etkinlik ve kampanyalardan haberdar ol</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="toggle-row">
+                                    <div>
+                                        <h4>SMS Bildirimleri</h4>
+                                        <p>Bilet ve etkinlik hatırlatmaları al</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="toggle-row">
+                                    <div>
+                                        <h4>Favori Etkinlik Uyarıları</h4>
+                                        <p>Favori kategorilerinde yeni etkinlik eklenince bildir</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GÜVENLİK -->
+                    <div class="profile-tab" id="tab-security" style="display:none;">
+                        <h2 class="profile-tab-title">🔒 Güvenlik</h2>
+
+                        <div class="checkout-card">
+                            <div class="checkout-card-header">
+                                <h2>Şifre Değiştir</h2>
+                            </div>
+                            <div class="checkout-card-body">
+                                <div class="form-group">
+                                    <label>Mevcut Şifre</label>
+                                    <input type="password" placeholder="••••••••">
+                                </div>
+                                <div class="form-group">
+                                    <label>Yeni Şifre</label>
+                                    <input type="password" placeholder="En az 8 karakter">
+                                </div>
+                                <div class="form-group">
+                                    <label>Yeni Şifre (Tekrar)</label>
+                                    <input type="password" placeholder="Yeni şifrenizi tekrar girin">
+                                </div>
+                                <button class="btn-confirm" onclick="changePassword()">🔐 Şifreyi Güncelle</button>
+                            </div>
+                        </div>
+
+                        <div class="checkout-card" style="margin-top:25px;">
+                            <div class="checkout-card-header">
+                                <h2>🕐 Giriş Geçmişi</h2>
+                            </div>
+                            <div class="checkout-card-body">
+                                <div class="login-history">
+                                    <div class="login-entry">
+                                        <div>
+                                            <h4>Chrome - Windows</h4>
+                                            <p>İstanbul, Türkiye</p>
+                                        </div>
+                                        <span class="login-time">Bugün, 14:30</span>
+                                    </div>
+                                    <div class="login-entry">
+                                        <div>
+                                            <h4>Safari - iPhone</h4>
+                                            <p>İstanbul, Türkiye</p>
+                                        </div>
+                                        <span class="login-time">Dün, 21:15</span>
+                                    </div>
+                                    <div class="login-entry">
+                                        <div>
+                                            <h4>Chrome - MacOS</h4>
+                                            <p>Ankara, Türkiye</p>
+                                        </div>
+                                        <span class="login-time">12 Mar, 09:45</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HESAP SİL -->
+                        <div class="checkout-card danger-card" style="margin-top:25px;">
+                            <div class="checkout-card-header danger-header">
+                                <h2>⚠️ Tehlikeli Bölge</h2>
+                            </div>
+                            <div class="checkout-card-body">
+                                <p style="color:#777; margin-bottom:15px;">Hesabınızı sildiğinizde tüm verileriniz kalıcı olarak kaldırılır. Bu işlem geri alınamaz.</p>
+                                <button class="btn-danger" onclick="deleteAccount()">🗑️ Hesabımı Sil</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© 2025 eBilet. Tüm hakları saklıdır. ❤️ ile yapılmıştır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BİLDİRİM -->
+    <div class="toast" id="toast"></div>
+
+    <script src="../js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+        });
+    </script>
+</body>
+</html>
