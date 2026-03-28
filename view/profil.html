@@ -8,43 +8,84 @@
 </head>
 <body>
 
-    <!-- HEADER -->
-    <header>
-        <div class="container">
-            <div class="header-top">
-                <a href="index.html" class="logo">
-                    <span class="logo-icon">🎫</span>
-                    e<span>Bilet</span>
-                </a>
-                <div class="header-actions">
-                    <a href="index.html" class="cart-btn">🏠 Ana Sayfa</a>
-                    <button class="btn-register" onclick="handleLogout()">🚪 Çıkış Yap</button>
+    <!-- ═══════════ HEADER ═══════════ -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🎫</span>
+                e<span>Bilet</span>
+            </a>
+
+            <div class="header-search" id="headerSearch">
+                <select id="searchCategory">
+                    <option value="all">Tüm Kategoriler</option>
+                    <option value="futbol">⚽ Futbol</option>
+                    <option value="konser">🎵 Konser</option>
+                    <option value="tiyatro">🎭 Tiyatro</option>
+                    <option value="sinema">🎬 Sinema</option>
+                    <option value="stand-up">🎤 Stand-Up</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Etkinlik, sanatçı veya mekan ara...">
+                <button onclick="searchEvents()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+            </div>
+
+            <div class="header-actions">
+                <button class="header-icon-btn" id="mobileSearchToggle" onclick="toggleMobileSearch()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+                <button class="header-icon-btn cart-icon-btn" id="cartBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span class="cart-badge" id="cartCount">0</span>
+                </button>
+                <a href="index.html" class="btn-header-login">🏠 Ana Sayfa</a>
+                <button class="btn-header-register" onclick="handleLogout()">🚪 Çıkış</button>
+            </div>
+        </div>
+
+        <div class="mobile-search-bar" id="mobileSearchBar">
+            <div class="container">
+                <div class="mobile-search-inner">
+                    <input type="text" id="mobileSearchInput" placeholder="Etkinlik, sanatçı ara...">
+                    <button onclick="searchEvents()">Ara</button>
                 </div>
             </div>
         </div>
-        <nav>
-            <div class="container">
-                <ul>
-                    <li><a href="index.html"><span class="nav-icon">🏠</span> Ana Sayfa</a></li>
-                    <li><a href="odeme.html"><span class="nav-icon">💳</span> Ödeme</a></li>
-                    <li><a href="profil.html" class="active"><span class="nav-icon">👤</span> Profilim</a></li>
-                </ul>
-            </div>
-        </nav>
     </header>
 
-    <!-- SAYFA BAŞLIĞI -->
-    <section class="page-banner">
+    <!-- ═══════════ SUB-NAV ═══════════ -->
+    <div class="sub-nav">
         <div class="container">
-            <div class="breadcrumb">
-                <a href="index.html">Ana Sayfa</a> / <span>Profilim</span>
+            <div class="sub-nav-inner">
+                <div class="breadcrumb-row">
+                    <a href="index.html">🏠 Ana Sayfa</a>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    <span class="breadcrumb-current">👤 Profilim</span>
+                </div>
+                <div class="sub-nav-links">
+                    <a href="index.html">Ana Sayfa</a>
+                    <a href="odeme.html">Ödeme</a>
+                    <a href="profil.html" class="active">Profilim</a>
+                </div>
             </div>
-            <h1>👤 Profilim</h1>
-            <p>Hesap bilgilerinizi yönetin ve biletlerinizi görüntüleyin</p>
+        </div>
+    </div>
+
+    <!-- ═══════════ PAGE HEADER ═══════════ -->
+    <section class="page-header-banner">
+        <div class="container">
+            <div class="page-header-content">
+                <div class="page-header-icon">👤</div>
+                <div>
+                    <h1>Profilim</h1>
+                    <p>Hesap bilgilerinizi yönetin ve biletlerinizi görüntüleyin</p>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- PROFİL İÇERİK -->
+    <!-- ═══════════ PROFİL İÇERİK ═══════════ -->
     <section class="profile-section">
         <div class="container">
             <div class="profile-grid">
@@ -75,6 +116,15 @@
                             🔒 Güvenlik
                         </button>
                     </div>
+
+                    <!-- Mobil tab bar -->
+                    <div class="profile-mobile-tabs">
+                        <button class="mobile-profile-tab active" onclick="showProfileTab('dashboard', this)">📊</button>
+                        <button class="mobile-profile-tab" onclick="showProfileTab('tickets', this)">🎫</button>
+                        <button class="mobile-profile-tab" onclick="showProfileTab('favorites', this)">❤️</button>
+                        <button class="mobile-profile-tab" onclick="showProfileTab('settings', this)">⚙️</button>
+                        <button class="mobile-profile-tab" onclick="showProfileTab('security', this)">🔒</button>
+                    </div>
                 </div>
 
                 <!-- SAĞ: İÇERİK -->
@@ -82,7 +132,15 @@
 
                     <!-- DASHBOARD -->
                     <div class="profile-tab" id="tab-dashboard">
-                        <h2 class="profile-tab-title">📊 Genel Bakış</h2>
+                        <div class="section-head" style="padding-left:0;">
+                            <div class="section-head-left">
+                                <div class="section-icon green">📊</div>
+                                <div>
+                                    <h2>Genel Bakış</h2>
+                                    <p>Hesap özetiniz</p>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="dashboard-stats">
                             <div class="dash-stat">
@@ -96,7 +154,7 @@
                                 <div class="dash-stat-icon">📅</div>
                                 <div class="dash-stat-info">
                                     <div class="dash-stat-number" id="upcomingEvents">3</div>
-                                    <div class="dash-stat-label">Yaklaşan Etkinlik</div>
+                                    <div class="dash-stat-label">Yaklaşan</div>
                                 </div>
                             </div>
                             <div class="dash-stat">
@@ -110,51 +168,68 @@
                                 <div class="dash-stat-icon">💰</div>
                                 <div class="dash-stat-info">
                                     <div class="dash-stat-number" id="totalSpent">₺4.250</div>
-                                    <div class="dash-stat-label">Toplam Harcama</div>
+                                    <div class="dash-stat-label">Harcama</div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- SON SİPARİŞLER -->
-                        <div class="checkout-card" style="margin-top:25px;">
+                        <div class="checkout-card" style="margin-top:20px;">
                             <div class="checkout-card-header">
                                 <h2>🕐 Son Siparişler</h2>
                             </div>
                             <div class="checkout-card-body">
-                                <div class="order-history" id="recentOrders">
-                                    <!-- JS ile doldurulacak -->
-                                </div>
+                                <div class="order-history" id="recentOrders"></div>
                             </div>
                         </div>
                     </div>
 
                     <!-- BİLETLERİM -->
                     <div class="profile-tab" id="tab-tickets" style="display:none;">
-                        <h2 class="profile-tab-title">🎫 Biletlerim</h2>
+                        <div class="section-head" style="padding-left:0;">
+                            <div class="section-head-left">
+                                <div class="section-icon amber">🎫</div>
+                                <div>
+                                    <h2>Biletlerim</h2>
+                                    <p>Tüm biletlerinizi görüntüleyin</p>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="ticket-filters">
-                            <button class="filter-tab active" onclick="filterTickets('all', this)">Tümü</button>
-                            <button class="filter-tab" onclick="filterTickets('upcoming', this)">Yaklaşan</button>
-                            <button class="filter-tab" onclick="filterTickets('past', this)">Geçmiş</button>
-                            <button class="filter-tab" onclick="filterTickets('cancelled', this)">İptal</button>
+                            <button class="pill active" onclick="filterTickets('all', this)">Tümü</button>
+                            <button class="pill" onclick="filterTickets('upcoming', this)">📅 Yaklaşan</button>
+                            <button class="pill" onclick="filterTickets('completed', this)">✅ Geçmiş</button>
+                            <button class="pill" onclick="filterTickets('cancelled', this)">❌ İptal</button>
                         </div>
 
-                        <div class="my-tickets" id="myTickets">
-                            <!-- JS ile doldurulacak -->
-                        </div>
+                        <div class="my-tickets" id="myTickets"></div>
                     </div>
 
                     <!-- FAVORİLERİM -->
                     <div class="profile-tab" id="tab-favorites" style="display:none;">
-                        <h2 class="profile-tab-title">❤️ Favorilerim</h2>
-                        <div class="favorites-grid" id="favoritesGrid">
-                            <!-- JS ile doldurulacak -->
+                        <div class="section-head" style="padding-left:0;">
+                            <div class="section-head-left">
+                                <div class="section-icon red">❤️</div>
+                                <div>
+                                    <h2>Favorilerim</h2>
+                                    <p>Beğendiğiniz etkinlikler</p>
+                                </div>
+                            </div>
                         </div>
+                        <div class="favorites-grid" id="favoritesGrid"></div>
                     </div>
 
                     <!-- HESAP AYARLARI -->
                     <div class="profile-tab" id="tab-settings" style="display:none;">
-                        <h2 class="profile-tab-title">⚙️ Hesap Ayarları</h2>
+                        <div class="section-head" style="padding-left:0;">
+                            <div class="section-head-left">
+                                <div class="section-icon purple">⚙️</div>
+                                <div>
+                                    <h2>Hesap Ayarları</h2>
+                                    <p>Bilgilerinizi güncelleyin</p>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="checkout-card">
                             <div class="checkout-card-header">
@@ -187,7 +262,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Şehir</label>
-                                    <select class="sort-select" style="width:100%; padding:12px;" id="settingCity">
+                                    <select class="sort-dropdown" style="width:100%; padding:12px;" id="settingCity">
                                         <option>İstanbul</option>
                                         <option>Ankara</option>
                                         <option>İzmir</option>
@@ -199,8 +274,7 @@
                             </div>
                         </div>
 
-                        <!-- BİLDİRİM AYARLARI -->
-                        <div class="checkout-card" style="margin-top:25px;">
+                        <div class="checkout-card" style="margin-top:20px;">
                             <div class="checkout-card-header">
                                 <h2>🔔 Bildirim Ayarları</h2>
                             </div>
@@ -241,7 +315,15 @@
 
                     <!-- GÜVENLİK -->
                     <div class="profile-tab" id="tab-security" style="display:none;">
-                        <h2 class="profile-tab-title">🔒 Güvenlik</h2>
+                        <div class="section-head" style="padding-left:0;">
+                            <div class="section-head-left">
+                                <div class="section-icon blue">🔒</div>
+                                <div>
+                                    <h2>Güvenlik</h2>
+                                    <p>Hesap güvenliğinizi yönetin</p>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="checkout-card">
                             <div class="checkout-card-header">
@@ -264,7 +346,7 @@
                             </div>
                         </div>
 
-                        <div class="checkout-card" style="margin-top:25px;">
+                        <div class="checkout-card" style="margin-top:20px;">
                             <div class="checkout-card-header">
                                 <h2>🕐 Giriş Geçmişi</h2>
                             </div>
@@ -295,13 +377,12 @@
                             </div>
                         </div>
 
-                        <!-- HESAP SİL -->
-                        <div class="checkout-card danger-card" style="margin-top:25px;">
+                        <div class="checkout-card danger-card" style="margin-top:20px;">
                             <div class="checkout-card-header danger-header">
                                 <h2>⚠️ Tehlikeli Bölge</h2>
                             </div>
                             <div class="checkout-card-body">
-                                <p style="color:#777; margin-bottom:15px;">Hesabınızı sildiğinizde tüm verileriniz kalıcı olarak kaldırılır. Bu işlem geri alınamaz.</p>
+                                <p style="color:var(--text-muted); margin-bottom:14px; font-size:14px;">Hesabınızı sildiğinizde tüm verileriniz kalıcı olarak kaldırılır. Bu işlem geri alınamaz.</p>
                                 <button class="btn-danger" onclick="deleteAccount()">🗑️ Hesabımı Sil</button>
                             </div>
                         </div>
@@ -312,23 +393,55 @@
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer>
+    <!-- ═══════════ FOOTER ═══════════ -->
+    <footer class="site-footer">
         <div class="container">
-            <div class="footer-bottom">
-                <p>© 2025 eBilet. Tüm hakları saklıdır. ❤️ ile yapılmıştır.</p>
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <div class="logo"><span class="logo-icon">🎫</span> e<span>Bilet</span></div>
+                    <p>Türkiye'nin en güvenilir online bilet satış platformu.</p>
+                    <div class="social-row">
+                        <a href="#">📘</a><a href="#">🐦</a><a href="#">📸</a><a href="#">▶️</a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Keşfet</h4>
+                    <a href="#">Konserler</a><a href="#">Futbol</a><a href="#">Tiyatro</a><a href="#">Festivaller</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Kurumsal</h4>
+                    <a href="#">Hakkımızda</a><a href="#">Kariyer</a><a href="#">İletişim</a><a href="#">Blog</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Yardım</h4>
+                    <a href="#">SSS</a><a href="#">Bilet İptali</a><a href="#">Gizlilik</a><a href="#">Destek</a>
+                </div>
             </div>
+            <div class="footer-bottom">© 2025 eBilet. Tüm hakları saklıdır.</div>
         </div>
     </footer>
 
-    <!-- BİLDİRİM -->
+    <!-- Sepet Sidebar -->
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>🛒 Sepetim</h2>
+            <button class="cart-close" onclick="closeCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="cart-empty"><div class="empty-icon">🛒</div><h3>Sepetiniz Boş</h3><p>Harika etkinlikleri keşfetmeye başlayın!</p></div>
+        </div>
+        <div class="cart-footer" id="cartFooter" style="display:none;">
+            <div class="cart-total"><span>Toplam:</span><span class="price" id="cartTotalPrice">₺0</span></div>
+            <button class="btn-checkout" onclick="checkout()">💳 Ödemeye Geç</button>
+        </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script src="../js/script.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            loadProfile();
-        });
+        document.addEventListener('DOMContentLoaded', () => { loadProfile(); });
     </script>
 </body>
 </html>

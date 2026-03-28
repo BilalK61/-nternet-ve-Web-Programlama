@@ -1,8 +1,4 @@
-/* ================================================================
-   eBilet — Tam Tasarım (React proje stili uyarlanmış)
-   ================================================================ */
 
-/* ── RESET & GENEL ────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -56,14 +52,9 @@ button { cursor: pointer; font-family: inherit; }
     padding: 0 16px;
 }
 
-/* ── NO SCROLLBAR ─────────────────────────────────────────── */
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-
-/* ================================================================
-   HEADER
-   ================================================================ */
 .site-header {
     position: sticky;
     top: 0;
@@ -238,9 +229,7 @@ button { cursor: pointer; font-family: inherit; }
 }
 
 
-/* ================================================================
-   MAIN LAYOUT — SIDEBAR + CONTENT
-   ================================================================ */
+
 .main-layout {
     min-height: calc(100vh - var(--header-height));
 }
@@ -353,9 +342,7 @@ button { cursor: pointer; font-family: inherit; }
 }
 
 
-/* ================================================================
-   HERO BANNER (içerik alanı içinde)
-   ================================================================ */
+
 .hero-banner {
     margin: 12px 0 0;
     padding: 0 12px;
@@ -410,9 +397,6 @@ button { cursor: pointer; font-family: inherit; }
 }
 
 
-/* ================================================================
-   MOBİL KATEGORİLER (yatay scroll)
-   ================================================================ */
 .mobile-categories {
     display: none; /* desktop'ta gizli */
     gap: 8px;
@@ -443,9 +427,6 @@ button { cursor: pointer; font-family: inherit; }
 }
 
 
-/* ================================================================
-   SECTION HEAD (başlık satırı — tüm bölümlerde ortak)
-   ================================================================ */
 .content-section {
     padding: 0 12px;
     margin-top: 20px;
@@ -1908,4 +1889,282 @@ button { cursor: pointer; font-family: inherit; }
     .dashboard-stats { grid-template-columns: 1fr; }
     .step-line { width: 26px; }
     .checkout-step span { font-size: 10px; }
+}
+/* ================================================================
+   SUB-NAV (Ödeme & Profil sayfaları için breadcrumb + nav)
+   ================================================================ */
+.sub-nav {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: var(--header-height);
+    z-index: 990;
+}
+.sub-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+}
+.breadcrumb-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.breadcrumb-row a {
+    color: var(--text-muted);
+    transition: color 0.15s;
+}
+.breadcrumb-row a:hover { color: var(--primary); }
+.breadcrumb-row svg { color: var(--text-muted); opacity: 0.5; }
+.breadcrumb-current {
+    color: var(--text);
+    font-weight: 600;
+}
+.sub-nav-links {
+    display: flex;
+    gap: 4px;
+}
+.sub-nav-links a {
+    padding: 6px 14px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-light);
+    transition: all 0.15s;
+}
+.sub-nav-links a:hover {
+    background: var(--bg);
+    color: var(--text);
+}
+.sub-nav-links a.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+
+/* ================================================================
+   PAGE HEADER BANNER (Ödeme & Profil üst alanı)
+   ================================================================ */
+.page-header-banner {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--dark3) 60%, var(--primary-dark) 100%);
+    color: #fff;
+    padding: 28px 0;
+    position: relative;
+    overflow: hidden;
+}
+.page-header-banner::before {
+    content: '';
+    position: absolute;
+    top: -40%; right: -15%;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(207,0,0,0.12), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.page-header-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+}
+.page-header-icon {
+    width: 48px; height: 48px;
+    background: rgba(255,255,255,0.1);
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.page-header-content h1 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 2px;
+}
+.page-header-content p {
+    font-size: 13px;
+    opacity: 0.65;
+}
+
+
+/* ================================================================
+   CHECKOUT BUTTON ROW (Geri + Devam butonları)
+   ================================================================ */
+.checkout-btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    align-items: stretch;
+}
+.checkout-btn-row .btn-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.checkout-btn-row .btn-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* btn-confirm içindeki svg */
+.btn-confirm svg,
+.btn-back svg {
+    flex-shrink: 0;
+}
+
+
+/* ================================================================
+   PROFILE MOBILE TABS (mobilde sidebar yerine alt tab bar)
+   ================================================================ */
+.profile-mobile-tabs {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    z-index: 900;
+    padding: 6px 0;
+    justify-content: space-around;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+}
+.mobile-profile-tab {
+    width: 48px; height: 48px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    position: relative;
+}
+.mobile-profile-tab.active {
+    background: var(--primary-light);
+}
+.mobile-profile-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 2px;
+}
+
+
+/* ================================================================
+   PROFIL — Favoriler grid düzenlemesi
+   ================================================================ */
+.favorites-grid .event-card-v {
+    /* Profil sayfasındaki favori kartları */
+}
+
+
+/* ================================================================
+   RESPONSIVE — Ödeme & Profil eklentileri
+   ================================================================ */
+@media (max-width: 1023px) {
+    .sub-nav-links { display: none; }
+}
+
+@media (max-width: 767px) {
+    .sub-nav-inner { height: 38px; }
+    .breadcrumb-row { font-size: 12px; }
+    .breadcrumb-row a:first-child { display: none; }
+    .breadcrumb-row svg:first-of-type { display: none; }
+
+    .page-header-banner { padding: 20px 0; }
+    .page-header-icon { width: 40px; height: 40px; font-size: 18px; }
+    .page-header-content h1 { font-size: 18px; }
+    .page-header-content p { font-size: 12px; }
+
+    /* Profil: sidebar gizle, mobil tab göster */
+    .profile-sidebar .profile-avatar-card,
+    .profile-sidebar .profile-menu {
+        display: none;
+    }
+    .profile-mobile-tabs {
+        display: flex;
+    }
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+    .profile-section {
+        padding-bottom: 80px; /* mobil tab bar yüksekliği */
+    }
+
+    /* Dashboard stats */
+    .dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .dash-stat {
+        padding: 14px;
+        gap: 10px;
+    }
+    .dash-stat-icon { font-size: 26px; }
+    .dash-stat-number { font-size: 18px; }
+    .dash-stat-label { font-size: 10px; }
+
+    /* Checkout */
+    .checkout-grid { grid-template-columns: 1fr; }
+    .order-summary .checkout-card { position: static; }
+    .checkout-steps { transform: scale(0.88); }
+    .checkout-btn-row { flex-direction: column; }
+    .checkout-btn-row .btn-back { justify-content: center; }
+
+    /* Ticket cards */
+    .my-ticket-card { flex-direction: column; }
+    .my-ticket-left {
+        flex-direction: row;
+        gap: 8px;
+        min-width: auto;
+        padding: 12px 16px;
+    }
+    .my-ticket-center {
+        border-right: none;
+        border-bottom: 2px dashed var(--border);
+        padding: 14px 16px;
+    }
+    .my-ticket-right {
+        padding: 14px 16px;
+        flex-direction: row;
+        justify-content: space-between;
+        min-width: auto;
+    }
+
+    /* Form */
+    .form-row { flex-direction: column; gap: 0; }
+
+    /* Payment methods */
+    .payment-methods { flex-direction: column; }
+
+    /* Credit card */
+    .credit-card { max-width: 100%; height: 190px; padding: 18px; }
+    .card-number-display { font-size: 17px; letter-spacing: 2px; }
+    .card-name-display { font-size: 12px; }
+
+    /* Installments */
+    .installment-grid { grid-template-columns: repeat(2, 1fr); }
+
+    /* Favorites */
+    .favorites-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+    .dashboard-stats { grid-template-columns: 1fr; }
+    .step-line { width: 20px; }
+    .checkout-step span { font-size: 10px; }
+    .step-circle { width: 36px; height: 36px; font-size: 14px; }
+    .security-badges { flex-direction: column; }
+    .security-badge { min-width: auto; }
 }

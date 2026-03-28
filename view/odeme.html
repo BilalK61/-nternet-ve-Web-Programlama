@@ -8,43 +8,84 @@
 </head>
 <body>
 
-    <!-- HEADER -->
-    <header>
-        <div class="container">
-            <div class="header-top">
-                <a href="index.html" class="logo">
-                    <span class="logo-icon">🎫</span>
-                    e<span>Bilet</span>
-                </a>
-                <div class="header-actions">
-                    <a href="index.html" class="btn-login">← Alışverişe Dön</a>
-                    <a href="profil.html" class="btn-register">👤 Profilim</a>
+    <!-- ═══════════ HEADER ═══════════ -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🎫</span>
+                e<span>Bilet</span>
+            </a>
+
+            <div class="header-search" id="headerSearch">
+                <select id="searchCategory">
+                    <option value="all">Tüm Kategoriler</option>
+                    <option value="futbol">⚽ Futbol</option>
+                    <option value="konser">🎵 Konser</option>
+                    <option value="tiyatro">🎭 Tiyatro</option>
+                    <option value="sinema">🎬 Sinema</option>
+                    <option value="stand-up">🎤 Stand-Up</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Etkinlik, sanatçı veya mekan ara...">
+                <button onclick="searchEvents()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+            </div>
+
+            <div class="header-actions">
+                <button class="header-icon-btn" id="mobileSearchToggle" onclick="toggleMobileSearch()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+                <button class="header-icon-btn cart-icon-btn" id="cartBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span class="cart-badge" id="cartCount">0</span>
+                </button>
+                <a href="index.html" class="btn-header-login">← Alışverişe Dön</a>
+                <a href="profil.html" class="btn-header-register">👤 Profilim</a>
+            </div>
+        </div>
+
+        <div class="mobile-search-bar" id="mobileSearchBar">
+            <div class="container">
+                <div class="mobile-search-inner">
+                    <input type="text" id="mobileSearchInput" placeholder="Etkinlik, sanatçı ara...">
+                    <button onclick="searchEvents()">Ara</button>
                 </div>
             </div>
         </div>
-        <nav>
-            <div class="container">
-                <ul>
-                    <li><a href="index.html"><span class="nav-icon">🏠</span> Ana Sayfa</a></li>
-                    <li><a href="#" class="active"><span class="nav-icon">💳</span> Ödeme</a></li>
-                    <li><a href="profil.html"><span class="nav-icon">👤</span> Profilim</a></li>
-                </ul>
-            </div>
-        </nav>
     </header>
 
-    <!-- SAYFA BAŞLIĞI -->
-    <section class="page-banner">
+    <!-- ═══════════ SUB-NAV ═══════════ -->
+    <div class="sub-nav">
         <div class="container">
-            <div class="breadcrumb">
-                <a href="index.html">Ana Sayfa</a> / <span>Ödeme</span>
+            <div class="sub-nav-inner">
+                <div class="breadcrumb-row">
+                    <a href="index.html">🏠 Ana Sayfa</a>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    <span class="breadcrumb-current">💳 Ödeme</span>
+                </div>
+                <div class="sub-nav-links">
+                    <a href="index.html">Ana Sayfa</a>
+                    <a href="odeme.html" class="active">Ödeme</a>
+                    <a href="profil.html">Profilim</a>
+                </div>
             </div>
-            <h1>💳 Güvenli Ödeme</h1>
-            <p>Bilet satın alma işleminizi tamamlayın</p>
+        </div>
+    </div>
+
+    <!-- ═══════════ PAGE HEADER ═══════════ -->
+    <section class="page-header-banner">
+        <div class="container">
+            <div class="page-header-content">
+                <div class="page-header-icon">💳</div>
+                <div>
+                    <h1>Güvenli Ödeme</h1>
+                    <p>Bilet satın alma işleminizi tamamlayın</p>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- ÖDEME İÇERİĞİ -->
+    <!-- ═══════════ ÖDEME İÇERİĞİ ═══════════ -->
     <section class="checkout-section">
         <div class="container">
 
@@ -52,21 +93,16 @@
             <div class="checkout-steps">
                 <div class="checkout-step active" data-step="1">
                     <div class="step-circle">1</div>
-                    <span>Sepet</span>
+                    <span>Bilgiler</span>
                 </div>
                 <div class="step-line active"></div>
-                <div class="checkout-step active" data-step="2">
+                <div class="checkout-step" data-step="2">
                     <div class="step-circle">2</div>
-                    <span>Bilgiler</span>
+                    <span>Ödeme</span>
                 </div>
                 <div class="step-line"></div>
                 <div class="checkout-step" data-step="3">
                     <div class="step-circle">3</div>
-                    <span>Ödeme</span>
-                </div>
-                <div class="step-line"></div>
-                <div class="checkout-step" data-step="4">
-                    <div class="step-circle">4</div>
                     <span>Onay</span>
                 </div>
             </div>
@@ -106,7 +142,10 @@
                                 <label>TC Kimlik No *</label>
                                 <input type="text" id="tcNo" placeholder="XXXXXXXXXXX" maxlength="11" required>
                             </div>
-                            <button class="btn-confirm" onclick="goToStep(2)">Devam Et →</button>
+                            <button class="btn-confirm" onclick="goToStep(2)">
+                                Devam Et
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
                         </div>
                     </div>
 
@@ -117,7 +156,6 @@
                         </div>
                         <div class="checkout-card-body">
 
-                            <!-- ÖDEME YÖNTEMİ -->
                             <div class="payment-methods">
                                 <div class="payment-method selected" onclick="selectPayment(this, 'card')">
                                     <span class="pm-icon">💳</span>
@@ -141,9 +179,7 @@
                                         <div class="chip-line"></div>
                                         <div class="chip-line"></div>
                                     </div>
-                                    <div class="card-number-display" id="cardNumberDisplay">
-                                        •••• •••• •••• ••••
-                                    </div>
+                                    <div class="card-number-display" id="cardNumberDisplay">•••• •••• •••• ••••</div>
                                     <div class="card-bottom">
                                         <div>
                                             <div class="card-label">Kart Sahibi</div>
@@ -162,28 +198,23 @@
                             <div id="cardForm">
                                 <div class="form-group">
                                     <label>Kart Üzerindeki İsim *</label>
-                                    <input type="text" id="cardName" placeholder="AD SOYAD"
-                                           oninput="updateCardPreview()">
+                                    <input type="text" id="cardName" placeholder="AD SOYAD" oninput="updateCardPreview()">
                                 </div>
                                 <div class="form-group">
                                     <label>Kart Numarası *</label>
-                                    <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX"
-                                           maxlength="19" oninput="formatCardNumber(this); updateCardPreview()">
+                                    <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" oninput="formatCardNumber(this); updateCardPreview()">
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label>Son Kullanma Tarihi *</label>
-                                        <input type="text" id="cardExpiry" placeholder="MM/YY"
-                                               maxlength="5" oninput="formatExpiry(this); updateCardPreview()">
+                                        <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this); updateCardPreview()">
                                     </div>
                                     <div class="form-group">
                                         <label>CVV *</label>
-                                        <input type="password" id="cardCVV" placeholder="•••"
-                                               maxlength="3">
+                                        <input type="password" id="cardCVV" placeholder="•••" maxlength="3">
                                     </div>
                                 </div>
 
-                                <!-- TAKSİT SEÇENEKLERİ -->
                                 <div class="installment-section">
                                     <h3>Taksit Seçenekleri</h3>
                                     <div class="installment-grid" id="installmentGrid">
@@ -217,7 +248,7 @@
                                         <p><strong>IBAN:</strong> TR00 0000 0000 0000 0000 0000 00</p>
                                         <p><strong>Hesap Sahibi:</strong> eBilet Teknoloji A.Ş.</p>
                                     </div>
-                                    <p class="transfer-note">⚠️ Havale açıklamasına sipariş numaranızı yazınız. Ödeme onayı 1-2 iş günü içinde yapılacaktır.</p>
+                                    <p class="transfer-note">⚠️ Havale açıklamasına sipariş numaranızı yazınız.</p>
                                 </div>
                             </div>
 
@@ -227,7 +258,7 @@
                                     <h3>📱 Mobil Ödeme</h3>
                                     <div class="form-group">
                                         <label>Operatör Seçin</label>
-                                        <select class="sort-select" style="width:100%; padding:12px;">
+                                        <select class="sort-dropdown" style="width:100%; padding:12px;">
                                             <option>Turkcell</option>
                                             <option>Vodafone</option>
                                             <option>Türk Telekom</option>
@@ -241,9 +272,14 @@
                                 </div>
                             </div>
 
-                            <div class="form-row" style="margin-top:20px;">
-                                <button class="btn-back" onclick="goToStep(1)">← Geri</button>
-                                <button class="btn-confirm" onclick="goToStep(3)" style="flex:1;">Ödemeyi Tamamla 🔒</button>
+                            <div class="checkout-btn-row">
+                                <button class="btn-back" onclick="goToStep(1)">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                                    Geri
+                                </button>
+                                <button class="btn-confirm" onclick="goToStep(3)" style="flex:1;">
+                                    🔒 Ödemeyi Tamamla
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -253,21 +289,19 @@
                         <div class="checkout-card-header success-header">
                             <h2>✅ Ödeme Başarılı!</h2>
                         </div>
-                        <div class="checkout-card-body" style="text-align:center; padding:40px;">
+                        <div class="checkout-card-body" style="text-align:center; padding:40px 24px;">
                             <div class="success-icon">🎉</div>
-                            <h2 style="margin:20px 0 10px; color:#1a1a2e;">Biletiniz Hazır!</h2>
-                            <p style="color:#777; margin-bottom:5px;">Sipariş numaranız:</p>
+                            <h2 style="margin:20px 0 8px; color:var(--text); font-size:22px;">Biletiniz Hazır!</h2>
+                            <p style="color:var(--text-muted); margin-bottom:5px; font-size:14px;">Sipariş numaranız:</p>
                             <div class="order-number" id="orderNumber">EB-000000</div>
-                            <p style="color:#777; margin:20px 0;">E-biletiniz <strong id="confirmEmail">email adresinize</strong> gönderildi.</p>
+                            <p style="color:var(--text-muted); margin:20px 0; font-size:14px;">E-biletiniz <strong id="confirmEmail">email adresinize</strong> gönderildi.</p>
 
                             <div class="ticket-preview">
                                 <div class="ticket-preview-header">
                                     <span>🎫 eBilet</span>
                                     <span id="ticketType">E-BİLET</span>
                                 </div>
-                                <div class="ticket-preview-body" id="ticketPreviewBody">
-                                    <!-- JS ile doldurulacak -->
-                                </div>
+                                <div class="ticket-preview-body" id="ticketPreviewBody"></div>
                                 <div class="ticket-preview-footer">
                                     <div class="barcode">||||| |||| ||||| |||| ||||| ||||</div>
                                 </div>
@@ -275,7 +309,7 @@
 
                             <div class="success-actions">
                                 <button class="btn-confirm" onclick="window.print()">🖨️ Bileti Yazdır</button>
-                                <a href="profil.html" class="btn-back" style="text-align:center;">👤 Profilime Git</a>
+                                <a href="profil.html" class="btn-back" style="text-align:center; display:block;">👤 Profilime Git</a>
                                 <a href="index.html" class="btn-outline">🏠 Ana Sayfaya Dön</a>
                             </div>
                         </div>
@@ -290,12 +324,8 @@
                             <h2>📋 Sipariş Özeti</h2>
                         </div>
                         <div class="checkout-card-body">
-                            <div id="orderItems">
-                                <!-- JS ile doldurulacak -->
-                            </div>
-
+                            <div id="orderItems"></div>
                             <div class="order-divider"></div>
-
                             <div class="order-row">
                                 <span>Ara Toplam</span>
                                 <span id="subtotal">₺0</span>
@@ -314,7 +344,6 @@
                                 <span id="orderTotal">₺0</span>
                             </div>
 
-                            <!-- KUPON -->
                             <div class="coupon-area">
                                 <h4>🏷️ İndirim Kuponu</h4>
                                 <div class="coupon-input">
@@ -324,11 +353,10 @@
                                 <p class="coupon-hint">Deneme kuponu: <strong>HOSGELDIN</strong></p>
                             </div>
 
-                            <!-- GÜVENLİK -->
                             <div class="security-badges">
                                 <div class="security-badge">🔒 256-bit SSL</div>
                                 <div class="security-badge">✅ 3D Secure</div>
-                                <div class="security-badge">🛡️ Güvenli Ödeme</div>
+                                <div class="security-badge">🛡️ Güvenli</div>
                             </div>
                         </div>
                     </div>
@@ -338,24 +366,55 @@
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer>
+    <!-- ═══════════ FOOTER ═══════════ -->
+    <footer class="site-footer">
         <div class="container">
-            <div class="footer-bottom">
-                <p>© 2025 eBilet. Tüm hakları saklıdır. ❤️ ile yapılmıştır.</p>
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <div class="logo"><span class="logo-icon">🎫</span> e<span>Bilet</span></div>
+                    <p>Türkiye'nin en güvenilir online bilet satış platformu.</p>
+                    <div class="social-row">
+                        <a href="#">📘</a><a href="#">🐦</a><a href="#">📸</a><a href="#">▶️</a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Keşfet</h4>
+                    <a href="#">Konserler</a><a href="#">Futbol</a><a href="#">Tiyatro</a><a href="#">Festivaller</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Kurumsal</h4>
+                    <a href="#">Hakkımızda</a><a href="#">Kariyer</a><a href="#">İletişim</a><a href="#">Blog</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Yardım</h4>
+                    <a href="#">SSS</a><a href="#">Bilet İptali</a><a href="#">Gizlilik</a><a href="#">Destek</a>
+                </div>
             </div>
+            <div class="footer-bottom">© 2025 eBilet. Tüm hakları saklıdır.</div>
         </div>
     </footer>
 
-    <!-- BİLDİRİM -->
+    <!-- Sepet Sidebar -->
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>🛒 Sepetim</h2>
+            <button class="cart-close" onclick="closeCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="cart-empty"><div class="empty-icon">🛒</div><h3>Sepetiniz Boş</h3><p>Harika etkinlikleri keşfetmeye başlayın!</p></div>
+        </div>
+        <div class="cart-footer" id="cartFooter" style="display:none;">
+            <div class="cart-total"><span>Toplam:</span><span class="price" id="cartTotalPrice">₺0</span></div>
+            <button class="btn-checkout" onclick="checkout()">💳 Ödemeye Geç</button>
+        </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script src="../js/script.js"></script>
     <script>
-        // Ödeme sayfası yüklenince
-        document.addEventListener('DOMContentLoaded', () => {
-            loadCheckout();
-        });
+        document.addEventListener('DOMContentLoaded', () => { loadCheckout(); });
     </script>
 </body>
 </html>
