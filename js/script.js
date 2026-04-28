@@ -1,4 +1,4 @@
-// ==================== ETKİNLİK VERİLERİ ====================
+
 let events = [
     {
         id: 1, title: "Trabzonspor - Fenerbahçe", category: "futbol",
@@ -86,27 +86,24 @@ let events = [
     }
 ];
 
-// ==================== GLOBAL DEĞİŞKENLER ====================
 let cart = [];
 let currentEvent = null;
 let ticketQty = 1;
 let ticketMultiplier = 1;
 let favoriteIds = JSON.parse(localStorage.getItem('ebilet_favs') || '[]');
-let displayedCount = 8; // İlk gösterilecek kart sayısı
+let displayedCount = 8; 
 let currentFilter = 'all';
 let currentSort = 'date';
 
-// ==================== BAŞLANGIÇ ====================
 document.addEventListener('DOMContentLoaded', () => {
-    fetchEvents(); // Veritabanından verileri çek
-    updateAuthUI(); // Giriş durumunu kontrol et
+    fetchEvents(); 
+    updateAuthUI(); 
     renderFeaturedScroller();
     renderRecommendScroller();
     renderEventList(getFilteredSorted());
     updateLoadMore();
 });
 
-// ==================== VERİ ÇEKME ====================
 async function fetchEvents() {
     try {
         const response = await fetch('http://127.0.0.1:5000/api/events');
@@ -123,7 +120,6 @@ async function fetchEvents() {
     }
 }
 
-// ==================== YARDIMCI FONKSİYONLAR ====================
 function formatDate(dateStr) {
     return new Date(dateStr).toLocaleDateString('tr-TR', {
         day: 'numeric', month: 'long', year: 'numeric'
@@ -159,7 +155,6 @@ function getFilteredSorted() {
     return list;
 }
 
-// ==================== YATAY SCROLL KARTLARI ====================
 function createScrollCard(event) {
     return `
         <div class="scroll-card" onclick="openModal(${event.id})">
@@ -323,43 +318,46 @@ function loadMoreEvents() {
     renderEventList(getFilteredSorted());
 }
 
-function filterEvents(category, btn) {
-    currentFilter = category;
-    displayedCount = 8;
-
-    // Pills
-    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-
-    renderEventList(getFilteredSorted());
-}
-
 function filterByCategory(category, btn, e) {
     if (e) e.preventDefault();
+
+    let isReset = false;
+    // Toggle: Eğer aynı kategoriye tekrar basıldıysa 'all'a dön
+    if (currentFilter === category && category !== 'all') {
+        category = 'all';
+        isReset = true; // Sıfırlama yapıldığını işaretle
+    }
+
     currentFilter = category;
     displayedCount = 8;
 
-    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    document.querySelectorAll('.mobile-cat-btn').forEach(b => b.classList.remove('active'));
+    // 1. Her şeyi temizle
+    const allButtons = document.querySelectorAll('.pill, .sidebar-link, .mobile-cat-btn, .nav-link');
+    allButtons.forEach(el => el.classList.remove('active'));
 
-    document.querySelectorAll('.mobile-cat-btn').forEach(b => {
-        const text = b.textContent.toLowerCase();
-        if (category === 'all' && text.includes('tümü')) b.classList.add('active');
-        else if (text.includes(category)) b.classList.add('active');
+    // 2. Senkronizasyon ve Aktiflik
+    allButtons.forEach(el => {
+        const attr = el.getAttribute('onclick') || "";
+        if (attr.includes(`'${category}'`)) {
+            el.classList.add('active');
+        }
     });
 
-    document.querySelectorAll('.pill').forEach(p => {
-        p.classList.remove('active');
-        const pText = p.textContent.toLowerCase();
-        if (category === 'all' && pText.includes('tüm')) p.classList.add('active');
-        else if (pText.includes(category)) p.classList.add('active');
-    });
+    // 3. Eğer butona doğrudan tıklandıysa ve sıfırlama DEĞİLSE aktifliği garantile
+    if (btn && !isReset) {
+        btn.classList.add('active');
+    }
 
     renderEventList(getFilteredSorted());
 
     const sec = document.getElementById('eventsSection');
-    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (sec && category !== 'all') {
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function filterEvents(category, btn) {
+    filterByCategory(category, btn);
 }
 
 function sortEvents(value) {
@@ -368,7 +366,6 @@ function sortEvents(value) {
     renderEventList(getFilteredSorted());
 }
 
-// ==================== ARAMA ====================
 function searchEvents() {
     const desktopInput = document.getElementById('searchInput');
     const mobileInput = document.getElementById('mobileSearchInput');
@@ -395,7 +392,6 @@ function searchEvents() {
     if (sec) sec.scrollIntoView({ behavior: 'smooth' });
 }
 
-// Enter ile arama
 document.addEventListener('DOMContentLoaded', () => {
     const si = document.getElementById('searchInput');
     if (si) si.addEventListener('keypress', e => { if (e.key === 'Enter') searchEvents(); });
@@ -403,13 +399,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (msi) msi.addEventListener('keypress', e => { if (e.key === 'Enter') searchEvents(); });
 });
 
-// ==================== MOBİL ARAMA TOGGLE ====================
 function toggleMobileSearch() {
     const bar = document.getElementById('mobileSearchBar');
     if (bar) bar.classList.toggle('open');
 }
 
-// ==================== FAVORİ ====================
 function toggleFav(id) {
     const idx = favoriteIds.indexOf(id);
     if (idx > -1) {
@@ -423,7 +417,6 @@ function toggleFav(id) {
     renderEventList(getFilteredSorted());
 }
 
-// ==================== BİLET MODALI ====================
 function openModal(eventId) {
     currentEvent = events.find(e => e.id === eventId);
     if (!currentEvent) return;
@@ -472,7 +465,6 @@ function updateModalTotal() {
     document.getElementById('modalTotal').textContent = formatPrice(total);
 }
 
-// ==================== SEPET İŞLEMLERİ ====================
 function addToCart() {
     if (!currentEvent) return;
 
@@ -537,7 +529,6 @@ function updateCartUI() {
     }
 }
 
-// ==================== SEPET SİDEBAR ====================
 document.addEventListener('DOMContentLoaded', () => {
     const cartBtn = document.getElementById('cartBtn');
     if (cartBtn) {
@@ -562,7 +553,6 @@ function checkout() {
     }, 1000);
 }
 
-// ==================== AUTH MODAL ====================
 document.addEventListener('DOMContentLoaded', () => {
     const loginBtn = document.getElementById('loginBtn');
     const registerBtn = document.getElementById('registerBtn');
@@ -677,7 +667,6 @@ function handleLogout() {
     window.location.href = 'index.html';
 }
 
-// ==================== TOAST ====================
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     if (!toast) return;
@@ -686,7 +675,6 @@ function showToast(message, type = 'success') {
     setTimeout(() => { toast.classList.remove('show'); }, 3000);
 }
 
-// ==================== MODAL/PANEL KAPATMA ====================
 document.addEventListener('DOMContentLoaded', () => {
     const ticketModal = document.getElementById('ticketModal');
     if (ticketModal) {
@@ -709,12 +697,6 @@ document.addEventListener('keydown', e => {
         closeCart();
     }
 });
-
-
-// ================================================================
-//   ÖDEME + PROFİL SAYFASI FONKSİYONLARI
-//   (Bunlar önceki script.js'den aynen korunmuş)
-// ================================================================
 
 const sampleOrders = [
     { id: 'EB-284731', title: 'Galatasaray - Fenerbahçe', type: 'VIP', quantity: 2, unitPrice: 525, totalPrice: 1050, date: '15 Mart 2025', time: '20:00', venue: 'Rams Park, İstanbul', icon: '⚽', status: 'upcoming' },
@@ -915,16 +897,14 @@ function completePayment() {
     showToast('Ödeme başarıyla tamamlandı! 🎉', 'success');
 }
 
-// ── PROFİL ──
 function loadProfile() {
     const userJson = localStorage.getItem('ebilet_user');
     if (!userJson) {
-        window.location.href = 'index.html'; // Giriş yapılmamışsa ana sayfaya at
+        window.location.href = 'index.html'; 
         return;
     }
     const user = JSON.parse(userJson);
 
-    // Profil Kartı Bilgileri
     const pName = document.getElementById('profileName');
     const pEmail = document.getElementById('profileEmail');
     const pAvatar = document.getElementById('avatarCircle');
@@ -933,14 +913,12 @@ function loadProfile() {
     if (pName) pName.textContent = user.fullName;
     if (pEmail) pEmail.textContent = user.email;
     if (mcName) mcName.textContent = user.fullName;
-    
-    // Avatar baş harfleri (Örn: "Bilal Kahraman" -> "BK")
+
     if (pAvatar) {
         const initials = user.fullName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
         pAvatar.textContent = initials;
     }
 
-    // Ayarlar Formu Bilgileri (profil.html'deki ID'lerle tam uyumlu)
     const setFirstName = document.getElementById('settingFirstName');
     const setEmail = document.getElementById('settingEmail');
     const setPhone = document.getElementById('settingPhone');
@@ -955,28 +933,22 @@ function loadProfile() {
 }
 
 function showProfileTab(tabName, btn) {
-    // 1. Tüm tab içeriklerini gizle
+
     document.querySelectorAll('.profile-tab').forEach(t => t.style.display = 'none');
-    
-    // 2. Tüm üst sekmelerin (ph-tab) aktifliğini kaldır
+
     document.querySelectorAll('.ph-tab').forEach(t => t.classList.remove('active'));
-    
-    // 3. Varsa yan menü öğelerinin aktifliğini kaldır
-    
+
     document.querySelectorAll('.profile-menu-item').forEach(m => m.classList.remove('active'));
-    
-    // 4. Varsa mobil tab öğelerinin aktifliğini kaldır
+
     document.querySelectorAll('.mobile-profile-tab').forEach(m => m.classList.remove('active'));
-    
-    // 5. İlgili içeriği göster
+
     const targetTab = document.getElementById(`tab-${tabName}`);
     if (targetTab) targetTab.style.display = 'block';
-    
-    // 6. Tıklanan butonu aktif yap
+
     if (btn) {
         btn.classList.add('active');
     } else {
-        // Eğer buton dışarıdan tetiklendiyse (Örn: "Tümünü Gör" butonu), ilgili ph-tab'ı bul ve aktif yap
+
         const tabs = {
             'dashboard': 0, 'tickets': 1, 'favorites': 2, 'settings': 3, 'security': 4
         };
@@ -984,8 +956,7 @@ function showProfileTab(tabName, btn) {
         const allPhTabs = document.querySelectorAll('.ph-tab');
         if (allPhTabs[idx]) allPhTabs[idx].classList.add('active');
     }
-    
-    // Sayfayı yukarı kaydır (mobilde kullanışlı)
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

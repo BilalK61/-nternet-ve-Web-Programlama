@@ -8,11 +8,10 @@
 </head>
 <body class="checkout-page">
 
-    <!-- ═══════════ HEADER ═══════════ -->
     <header class="site-header">
         <div class="container header-inner">
             <a href="index.html" class="logo">
-                <div class="logo-mark"><span>🎫</span></div>
+
                 e<span class="logo-accent">Bilet</span>
             </a>
 
@@ -82,11 +81,10 @@
         </div>
     </header>
 
-    <!-- ═══════════ CHECKOUT HERO ═══════════ -->
     <div class="checkout-hero">
         <div class="checkout-hero-bg"></div>
         <div class="container checkout-hero-inner">
-            <!-- Breadcrumb -->
+            
             <div class="co-breadcrumb">
                 <a href="index.html">Ana Sayfa</a>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
@@ -130,7 +128,6 @@
                 </div>
             </div>
 
-            <!-- Adım Göstergesi -->
             <div class="co-stepper">
                 <div class="co-step active" data-step="1">
                     <div class="co-step-circle">
@@ -184,15 +181,12 @@
         </div>
     </div>
 
-    <!-- ═══════════ CHECKOUT BODY ═══════════ -->
     <section class="checkout-body-section">
         <div class="container">
             <div class="checkout-layout">
 
-                <!-- SOL: FORM -->
                 <div class="checkout-form-col">
 
-                    <!-- ADIM 1: KİŞİSEL BİLGİLER -->
                     <div class="co-panel" id="stepPanel1">
                         <div class="co-panel-header">
                             <div class="co-panel-icon">
@@ -298,7 +292,6 @@
                         </div>
                     </div>
 
-                    <!-- ADIM 2: ÖDEME -->
                     <div class="co-panel" id="stepPanel2" style="display:none;">
                         <div class="co-panel-header">
                             <div class="co-panel-icon">
@@ -316,7 +309,6 @@
                         </div>
                         <div class="co-panel-body">
 
-                            <!-- Ödeme Yöntemi Seçimi -->
                             <div class="co-pay-methods">
                                 <div class="co-pay-method selected"
                                      onclick="selectPayment(this, 'card')">
@@ -358,9 +350,8 @@
                                 </div>
                             </div>
 
-                            <!-- KART FORMU -->
                             <div id="cardPayment">
-                                <!-- Kart Önizleme -->
+                                
                                 <div class="co-card-preview">
                                     <div class="co-credit-card" id="creditCard">
                                         <div class="ccc-top">
@@ -407,7 +398,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Form alanları -->
                                 <div class="co-form-group">
                                     <label>Kart Üzerindeki İsim
                                         <span class="req">*</span>
@@ -494,7 +484,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Taksit -->
                                 <div class="co-installment-block">
                                     <div class="co-inst-header">
                                         <h3>Taksit Seçenekleri</h3>
@@ -533,7 +522,6 @@
                                 </div>
                             </div>
 
-                            <!-- HAVALE FORMU -->
                             <div id="transferForm" style="display:none;">
                                 <div class="co-transfer-block">
                                     <div class="co-transfer-header">
@@ -590,7 +578,6 @@
                                 </div>
                             </div>
 
-                            <!-- MOBİL ÖDEME -->
                             <div id="mobileForm" style="display:none;">
                                 <div class="co-mobile-block">
                                     <div class="co-form-group">
@@ -662,7 +649,6 @@
                         </div>
                     </div>
 
-                    <!-- ADIM 3: BAŞARILI -->
                     <div class="co-panel co-success-panel" id="stepPanel3"
                          style="display:none;">
                         <div class="co-success-body">
@@ -679,7 +665,6 @@
                                 <strong id="orderNumber">EB-000000</strong>
                             </div>
 
-                            <!-- Bilet Kartı -->
                             <div class="co-ticket-card">
                                 <div class="co-ticket-left">
                                     <div class="co-ticket-emoji">🎫</div>
@@ -687,7 +672,7 @@
                                 </div>
                                 <div class="co-ticket-perf"></div>
                                 <div class="co-ticket-right" id="ticketPreviewBody">
-                                    <!-- JS dolduracak -->
+                                    
                                 </div>
                             </div>
 
@@ -729,7 +714,6 @@
 
                 </div>
 
-                <!-- SAĞ: SİPARİŞ ÖZETİ -->
                 <div class="co-summary-col" id="orderSummary">
                     <div class="co-summary-card">
                         <div class="co-summary-header">
@@ -740,7 +724,6 @@
                         </div>
                         <div class="co-summary-items" id="orderItems"></div>
 
-                        <!-- Kupon -->
                         <div class="co-coupon-area">
                             <label class="co-coupon-label">
                                 <svg width="15" height="15" viewBox="0 0 24 24"
@@ -768,7 +751,6 @@
 
                         <div class="co-summary-divider"></div>
 
-                        <!-- Fiyat satırları -->
                         <div class="co-price-rows">
                             <div class="co-price-row">
                                 <span>Ara Toplam</span>
@@ -794,7 +776,6 @@
                             <span class="co-total-price" id="orderTotal">₺0</span>
                         </div>
 
-                        <!-- Güvenlik -->
                         <div class="co-trust-row">
                             <div class="co-trust-item">
                                 <svg width="14" height="14" viewBox="0 0 24 24"
@@ -828,14 +809,12 @@
         </div>
     </section>
 
-    <!-- FOOTER -->
     <footer class="site-footer">
         <div class="footer-top">
             <div class="container">
                 <div class="footer-grid">
                     <div class="footer-brand">
                         <div class="logo footer-logo">
-                            <div class="logo-mark"><span>🎫</span></div>
                             e<span class="logo-accent">Bilet</span>
                         </div>
                         <p>Türkiye'nin en güvenilir ve modern online bilet platformu.</p>
@@ -904,7 +883,6 @@
         </div>
     </footer>
 
-    <!-- Sepet Sidebar -->
     <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
     <div class="cart-sidebar" id="cartSidebar">
         <div class="cart-sidebar-header">

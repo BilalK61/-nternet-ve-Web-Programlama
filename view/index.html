@@ -8,13 +8,9 @@
 </head>
 <body>
 
-    <!-- ═══════════ HEADER ═══════════ -->
     <header class="site-header">
         <div class="container header-inner">
             <a href="index.html" class="logo">
-                <div class="logo-mark">
-                    <span>🎫</span>
-                </div>
                 e<span class="logo-accent">Bilet</span>
             </a>
 
@@ -86,10 +82,8 @@
         </div>
     </header>
 
-    <!-- ═══════════ ANA İÇERİK ═══════════ -->
     <main class="main-layout">
 
-        <!-- HERO -->
         <section class="hero-section">
             <div class="hero-bg-layer"></div>
             <div class="hero-particles" id="heroParticles"></div>
@@ -180,7 +174,6 @@
             </div>
         </section>
 
-        <!-- KATEGORİ BANDI -->
         <section class="category-band">
             <div class="container">
                 <div class="cat-scroll" id="catScroll">
@@ -225,7 +218,6 @@
 
         <div class="container page-body">
 
-            <!-- ÖNE ÇIKAN ETKİNLİKLER -->
             <section class="content-block" id="featuredSection">
                 <div class="block-header">
                     <div class="block-header-left">
@@ -252,12 +244,11 @@
                 </div>
                 <div class="featured-scroller">
                     <div class="featured-track" id="featuredTrack">
-                        <!-- JS dolduracak -->
+                        
                     </div>
                 </div>
             </section>
 
-            <!-- TÜM ETKİNLİKLER -->
             <section class="content-block" id="eventsSection">
                 <div class="block-header">
                     <div class="block-header-left">
@@ -270,8 +261,8 @@
                     <div class="block-header-right">
                         <select class="sort-select" onchange="sortEvents(this.value)">
                             <option value="date">Tarihe Göre</option>
-                            <option value="price-low">Fiyat: Düşük → Yüksek</option>
-                            <option value="price-high">Fiyat: Yüksek → Düşük</option>
+                            <option value="price-low">Fiyat: Düşükten Yükseğe</option>
+                            <option value="price-high">Fiyat: Yüksekten Düşüğe</option>
                             <option value="name">İsme Göre</option>
                         </select>
                     </div>
@@ -299,7 +290,7 @@
                 </div>
 
                 <div class="event-grid" id="eventList">
-                    <!-- JS dolduracak -->
+                    
                 </div>
 
                 <div class="load-more-wrap" id="loadMoreArea">
@@ -313,7 +304,6 @@
                 </div>
             </section>
 
-            <!-- NASIL ÇALIŞIR -->
             <section class="content-block how-section">
                 <div class="block-header">
                     <div class="block-header-left">
@@ -355,7 +345,6 @@
                 </div>
             </section>
 
-            <!-- UYGULAMA BANNER -->
             <section class="app-banner-section">
                 <div class="app-banner">
                     <div class="app-banner-bg"></div>
@@ -368,20 +357,12 @@
                                 biletlerini yönet.
                             </p>
                             <div class="app-store-btns">
-                                <button class="app-store-btn">
-                                    <span class="asb-icon"></span>
-                                    <div>
-                                        <small>İndir</small>
-                                        <strong>App Store</strong>
-                                    </div>
-                                </button>
-                                <button class="app-store-btn">
-                                    <span class="asb-icon google"></span>
-                                    <div>
-                                        <small>İndir</small>
-                                        <strong>Google Play</strong>
-                                    </div>
-                                </button>
+                                <a href="#" class="app-badge-link">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="App Store" style="height: 48px; border-radius: 8px;">
+                                </a>
+                                <a href="#" class="app-badge-link">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" style="height: 48px; border-radius: 8px;">
+                                </a>
                             </div>
                         </div>
                         <div class="app-banner-visual">
@@ -400,17 +381,15 @@
                 </div>
             </section>
 
-        </div><!-- /page-body -->
+        </div>
     </main>
 
-    <!-- ═══════════ FOOTER ═══════════ -->
     <footer class="site-footer">
         <div class="footer-top">
             <div class="container">
                 <div class="footer-grid">
                     <div class="footer-brand">
                         <div class="logo footer-logo">
-                            <div class="logo-mark"><span>🎫</span></div>
                             e<span class="logo-accent">Bilet</span>
                         </div>
                         <p>Türkiye'nin en güvenilir ve modern online bilet platformu.</p>
@@ -492,9 +471,6 @@
         </div>
     </footer>
 
-    <!-- ═══════════ MODALLAR ═══════════ -->
-
-    <!-- Bilet Satın Alma Modalı -->
     <div class="modal-overlay" id="ticketModal">
         <div class="modal ticket-modal">
             <div class="modal-header">
@@ -575,12 +551,10 @@
         </div>
     </div>
 
-    <!-- Giriş/Kayıt Modalı -->
     <div class="modal-overlay" id="authModal">
         <div class="modal auth-modal">
             <div class="auth-modal-header">
                 <div class="auth-logo">
-                    <div class="logo-mark sm"><span>🎫</span></div>
                     <span>eBilet</span>
                 </div>
                 <button class="modal-close-btn" onclick="closeAuthModal()">
@@ -699,7 +673,6 @@
         </div>
     </div>
 
-    <!-- Sepet Sidebar -->
     <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
     <div class="cart-sidebar" id="cartSidebar">
         <div class="cart-sidebar-header">
@@ -760,7 +733,6 @@
         </div>
     </div>
 
-    <!-- Toast -->
     <div class="toast" id="toast"></div>
 
     <script src="../js/script.js"></script>

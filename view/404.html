@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Sayfa Bulunamadı | eBilet</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+
+        /* ── Reset & Base ─────────────────────────────────────── */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        .error-page {
+            min-height: 100vh;
+            background: var(--dark-900);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── Arka Plan Katmanları ──────────────────────────────── */
+        .ep-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Gradient Blob'lar */
+        .ep-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.18;
+        }
+        .ep-blob-1 {
+            width: 600px; height: 600px;
+            background: var(--accent);
+            top: -200px; left: -150px;
+            animation: blobFloat1 8s ease-in-out infinite;
+        }
+        .ep-blob-2 {
+            width: 500px; height: 500px;
+            background: var(--purple);
+            bottom: -150px; right: -100px;
+            animation: blobFloat2 10s ease-in-out infinite;
+        }
+        .ep-blob-3 {
+            width: 300px; height: 300px;
+            background: var(--amber);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: blobFloat3 12s ease-in-out infinite;
+            opacity: 0.08;
+        }
+
+        @keyframes blobFloat1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33%       { transform: translate(30px, 20px) scale(1.05); }
+            66%       { transform: translate(-20px, 30px) scale(0.97); }
+        }
+        @keyframes blobFloat2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            40%       { transform: translate(-25px, -30px) scale(1.08); }
+            70%       { transform: translate(20px, 10px) scale(0.95); }
+        }
+        @keyframes blobFloat3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50%       { transform: translate(-50%, -50%) scale(1.4); opacity: 0.05; }
+        }
+
+        /* Grid Desen */
+        .ep-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+            background-size: 56px 56px;
+        }
+
+        /* Yüzen Bilet Parçacıkları */
+        .ep-particles {
+            position: absolute; inset: 0;
+            overflow: hidden;
+        }
+        .ep-particle {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0;
+            animation: particleFall linear infinite;
+            user-select: none;
+            pointer-events: none;
+        }
+        @keyframes particleFall {
+            0%   { transform: translateY(-60px) rotate(0deg);
+                   opacity: 0; }
+            10%  { opacity: 0.15; }
+            90%  { opacity: 0.08; }
+            100% { transform: translateY(110vh) rotate(360deg);
+                   opacity: 0; }
+        }
+
+        /* ── Header (Minimal) ─────────────────────────────────── */
+        .ep-header {
+            position: relative;
+            z-index: 10;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .ep-header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .ep-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 900;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+       
+        .ep-logo-accent { color: var(--accent); }
+
+        .ep-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ep-nav-link {
+            padding: 7px 16px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .ep-nav-link:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.07);
+        }
+        .ep-nav-link.primary {
+            background: linear-gradient(135deg, var(--accent), #ff8c42);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(255,107,53,0.35);
+        }
+        .ep-nav-link.primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 7px 20px rgba(255,107,53,0.45);
+        }
+
+        /* ── Ana İçerik ───────────────────────────────────────── */
+        .ep-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 5;
+            padding: 40px 24px;
+        }
+
+        .ep-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* Sol: Metin */
+        .ep-text-side { color: #fff; }
+
+        .ep-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,107,53,0.12);
+            border: 1px solid rgba(255,107,53,0.25);
+            color: rgba(255,160,110,0.9);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .ep-eyebrow-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.4; transform: scale(0.7); }
+        }
+
+        .ep-code {
+            font-size: clamp(80px, 12vw, 140px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -4px;
+            background: linear-gradient(
+                135deg,
+                #fff 0%,
+                rgba(255,107,53,0.9) 50%,
+                var(--amber) 100%
+            );
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            position: relative;
+        }
+        .ep-code::after {
+            content: '404';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                transparent 0%,
+                rgba(255,107,53,0.08) 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            filter: blur(20px);
+            pointer-events: none;
+        }
+
+        .ep-title {
+            font-size: clamp(20px, 3vw, 28px);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 14px;
+            color: rgba(255,255,255,0.92);
+            letter-spacing: -0.3px;
+        }
+        .ep-title span { color: var(--accent); }
+
+        .ep-desc {
+            font-size: 15px;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.7;
+            margin-bottom: 36px;
+            max-width: 400px;
+        }
+
+        /* Aksiyon Butonları */
+        .ep-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .ep-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 26px;
+            background: linear-gradient(135deg, var(--accent), #ff8c42);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.25s;
+            box-shadow: 0 6px 20px rgba(255,107,53,0.35);
+            border: none;
+            cursor: pointer;
+        }
+        .ep-btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(255,107,53,0.5);
+        }
+        .ep-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 26px;
+            background: rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.25s;
+        }
+        .ep-btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border-color: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Hızlı Linkler */
+        .ep-quick-links {
+            margin-top: 32px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+        .ep-quick-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+        .ep-quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .ep-quick-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            padding: 14px 10px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .ep-quick-item:hover {
+            background: rgba(255,107,53,0.1);
+            border-color: rgba(255,107,53,0.2);
+            transform: translateY(-2px);
+        }
+        .ep-quick-icon { font-size: 22px; }
+        .ep-quick-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+        }
+        .ep-quick-item:hover .ep-quick-label { color: var(--accent); }
+
+        /* Sağ: Görsel */
+        .ep-visual-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Ana bilet kartı */
+        .ep-ticket-wrap {
+            position: relative;
+            width: 320px;
+        }
+
+        /* Arka biletler (derinlik) */
+        .ep-ticket-shadow {
+            position: absolute;
+            width: 100%;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: transform 0.5s ease;
+        }
+        .ep-ticket-shadow-1 {
+            height: 180px;
+            bottom: -18px; left: 20px; right: 20px;
+            transform: rotate(4deg);
+        }
+        .ep-ticket-shadow-2 {
+            height: 180px;
+            bottom: -10px; left: 12px; right: 12px;
+            transform: rotate(2deg);
+            background: rgba(255,255,255,0.04);
+        }
+
+        /* Ana Bilet */
+        .ep-ticket {
+            position: relative;
+            background: linear-gradient(
+                145deg,
+                var(--dark-700) 0%,
+                var(--dark-600) 100%
+            );
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow:
+                0 24px 64px rgba(0,0,0,0.5),
+                0 0 0 1px rgba(255,255,255,0.04) inset;
+            animation: ticketFloat 6s ease-in-out infinite;
+            cursor: default;
+            z-index: 2;
+        }
+        @keyframes ticketFloat {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50%       { transform: translateY(-14px) rotate(1deg); }
+        }
+
+        /* Bilet iç glow */
+        .ep-ticket::before {
+            content: '';
+            position: absolute;
+            top: -30%; right: -20%;
+            width: 260px; height: 260px;
+            background: radial-gradient(
+                circle,
+                rgba(255,107,53,0.12),
+                transparent 65%
+            );
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .ep-ticket::after {
+            content: '';
+            position: absolute;
+            bottom: -20%; left: -10%;
+            width: 200px; height: 200px;
+            background: radial-gradient(
+                circle,
+                rgba(124,58,237,0.1),
+                transparent 65%
+            );
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Bilet Üst Alan */
+        .ep-ticket-top {
+            padding: 24px;
+            position: relative;
+            z-index: 1;
+        }
+        .ep-ticket-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .ep-ticket-logo {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 14px;
+            font-weight: 900;
+            color: rgba(255,255,255,0.7);
+        }
+        .ep-ticket-logo-icon {
+            width: 26px; height: 26px;
+            background: linear-gradient(135deg, var(--accent), #ff8c42);
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px;
+        }
+        .ep-ticket-status {
+            padding: 4px 10px;
+            background: rgba(255,107,53,0.15);
+            border: 1px solid rgba(255,107,53,0.25);
+            color: var(--accent);
+            font-size: 9px;
+            font-weight: 800;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        /* Büyük "404" ikonu */
+        .ep-ticket-emoji {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 12px;
+            display: block;
+            filter: grayscale(0.2);
+        }
+        .ep-ticket-event-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: rgba(255,255,255,0.9);
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .ep-ticket-event-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.35);
+            text-align: center;
+        }
+
+        /* Perforasyon Çizgisi */
+        .ep-ticket-perf {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin: 0 -1px;
+            position: relative;
+            z-index: 1;
+        }
+        .ep-ticket-perf-circle {
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: var(--dark-900);
+            flex-shrink: 0;
+        }
+        .ep-ticket-perf-line {
+            flex: 1;
+            height: 1px;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(255,255,255,0.12) 0px,
+                rgba(255,255,255,0.12) 6px,
+                transparent 6px,
+                transparent 12px
+            );
+        }
+
+        /* Bilet Alt Alan */
+        .ep-ticket-bottom {
+            padding: 18px 24px;
+            position: relative;
+            z-index: 1;
+        }
+        .ep-ticket-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .ep-ticket-field { flex: 1; }
+        .ep-ticket-field-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: rgba(255,255,255,0.3);
+            margin-bottom: 3px;
+            font-weight: 700;
+        }
+        .ep-ticket-field-val {
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.75);
+        }
+        .ep-ticket-field-val.accent { color: var(--accent); }
+
+        /* Barkod */
+        .ep-ticket-barcode {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .ep-barcode-lines {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 32px;
+        }
+        .ep-barcode-lines i {
+            display: block;
+            width: 2px;
+            border-radius: 1px;
+            background: rgba(255,255,255,0.25);
+            font-style: normal;
+        }
+        .ep-barcode-lines i:nth-child(odd)  { height: 100%; }
+        .ep-barcode-lines i:nth-child(even) { height: 60%; }
+        .ep-barcode-lines i:nth-child(3n)   { width: 3px; }
+        .ep-barcode-lines i:nth-child(5n)   { width: 1px; }
+        .ep-barcode-text {
+            font-size: 9px;
+            font-family: 'Courier New', monospace;
+            color: rgba(255,255,255,0.2);
+            letter-spacing: 2px;
+        }
+
+        /* Yüzen etiketler */
+        .ep-floating-tag {
+            position: absolute;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.65);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 3;
+        }
+        .ep-floating-tag .ft-icon { font-size: 16px; }
+        .ep-ft-1 {
+            top: -20px; right: -30px;
+            animation: ftFloat 5s ease-in-out infinite;
+        }
+        .ep-ft-2 {
+            bottom: 10px; left: -40px;
+            animation: ftFloat 7s ease-in-out infinite reverse;
+        }
+        .ep-ft-3 {
+            top: 40%; right: -50px;
+            animation: ftFloat 6s ease-in-out infinite 1s;
+        }
+        @keyframes ftFloat {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-8px); }
+        }
+
+        /* ── Footer ───────────────────────────────────────────── */
+        .ep-footer {
+            position: relative;
+            z-index: 10;
+            padding: 18px 0;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .ep-footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .ep-footer-copy {
+            font-size: 12px;
+            color: rgba(255,255,255,0.2);
+        }
+        .ep-footer-links {
+            display: flex;
+            gap: 16px;
+        }
+        .ep-footer-links a {
+            font-size: 12px;
+            color: rgba(255,255,255,0.25);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .ep-footer-links a:hover { color: var(--accent); }
+
+        /* ── Responsive ───────────────────────────────────────── */
+        @media (max-width: 900px) {
+            .ep-content {
+                grid-template-columns: 1fr;
+                gap: 48px;
+                text-align: center;
+            }
+            .ep-text-side {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .ep-desc { max-width: 100%; }
+            .ep-actions { justify-content: center; }
+            .ep-quick-grid { grid-template-columns: repeat(3, 1fr); }
+            .ep-visual-side { order: -1; }
+            .ep-ticket-wrap { width: 280px; }
+            .ep-ft-1, .ep-ft-2, .ep-ft-3 { display: none; }
+        }
+
+        @media (max-width: 600px) {
+            .ep-header-inner { flex-wrap: wrap; gap: 10px; }
+            .ep-nav-link:not(.primary) { display: none; }
+            .ep-actions { flex-direction: column; width: 100%; }
+            .ep-btn-primary,
+            .ep-btn-secondary { justify-content: center; width: 100%; }
+            .ep-quick-grid { grid-template-columns: repeat(3, 1fr); }
+            .ep-ticket-wrap { width: 260px; }
+            .ep-footer-inner { justify-content: center; text-align: center; }
+            .ep-footer-links { justify-content: center; }
+        }
+
+        @media (max-width: 400px) {
+            .ep-code { letter-spacing: -2px; }
+            .ep-quick-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        }
+    </style>
+</head>
+<body class="error-page">
+
+    <!-- ── Arka Plan ─────────────────────────────────────────── -->
+    <div class="ep-bg">
+        <div class="ep-grid"></div>
+        <div class="ep-blob ep-blob-1"></div>
+        <div class="ep-blob ep-blob-2"></div>
+        <div class="ep-blob ep-blob-3"></div>
+        <div class="ep-particles" id="epParticles"></div>
+    </div>
+
+    <!-- ── Header ────────────────────────────────────────────── -->
+    <header class="ep-header">
+        <div class="ep-header-inner">
+            <a href="index.html" class="ep-logo">
+                e<span class="ep-logo-accent">Bilet</span>
+            </a>
+            <div class="ep-header-right">
+                <a href="index.html" class="ep-nav-link">Ana Sayfa</a>
+                <a href="profil.html" class="ep-nav-link">Profilim</a>
+                <a href="index.html" class="ep-nav-link primary">
+                    Etkinlikleri Keşfet
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── Ana İçerik ─────────────────────────────────────────── -->
+    <main class="ep-main">
+        <div class="ep-content">
+
+            <!-- Sol: Metin Alanı -->
+            <div class="ep-text-side">
+                <div class="ep-eyebrow">
+                    <div class="ep-eyebrow-dot"></div>
+                    Sayfa Bulunamadı
+                </div>
+
+                <div class="ep-code">404</div>
+
+                <h1 class="ep-title">
+                    Aradığın bilet<br>
+                    <span>burada değil!</span>
+                </h1>
+
+                <p class="ep-desc">
+                    Görünüşe göre bu sayfa taşınmış, silinmiş veya
+                    hiç var olmamış olabilir. Ama endişelenme —
+                    seni doğru yere götürebiliriz.
+                </p>
+
+                <div class="ep-actions">
+                    <a href="index.html" class="ep-btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0
+                                     0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                        Ana Sayfaya Dön
+                    </a>
+                    <a href="javascript:history.back()" class="ep-btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"/>
+                        </svg>
+                        Geri Git
+                    </a>
+                </div>
+
+                <!-- Hızlı Kategoriler -->
+                <div class="ep-quick-links">
+                    <div class="ep-quick-title">Hızlı Erişim</div>
+                    <div class="ep-quick-grid">
+                        <a href="index.html" class="ep-quick-item"
+                           onclick="filterByCategory('konser', this, event)">
+                            <div class="ep-quick-icon">🎵</div>
+                            <div class="ep-quick-label">Konserler</div>
+                        </a>
+                        <a href="index.html" class="ep-quick-item"
+                           onclick="filterByCategory('futbol', this, event)">
+                            <div class="ep-quick-icon">⚽</div>
+                            <div class="ep-quick-label">Futbol</div>
+                        </a>
+                        <a href="index.html" class="ep-quick-item"
+                           onclick="filterByCategory('tiyatro', this, event)">
+                            <div class="ep-quick-icon">🎭</div>
+                            <div class="ep-quick-label">Tiyatro</div>
+                        </a>
+                        <a href="index.html" class="ep-quick-item"
+                           onclick="filterByCategory('festival', this, event)">
+                            <div class="ep-quick-icon">🎪</div>
+                            <div class="ep-quick-label">Festival</div>
+                        </a>
+                        <a href="index.html" class="ep-quick-item"
+                           onclick="filterByCategory('stand-up', this, event)">
+                            <div class="ep-quick-icon">🎤</div>
+                            <div class="ep-quick-label">Stand-Up</div>
+                        </a>
+                        <a href="index.html" class="ep-quick-item"
+                           onclick="filterByCategory('sinema', this, event)">
+                            <div class="ep-quick-icon">🎬</div>
+                            <div class="ep-quick-label">Sinema</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ: Görsel Alanı -->
+            <div class="ep-visual-side">
+                <div class="ep-ticket-wrap" id="ticketWrap">
+
+                    <!-- Arka biletler (derinlik hissi) -->
+                    <div class="ep-ticket-shadow ep-ticket-shadow-1"></div>
+                    <div class="ep-ticket-shadow ep-ticket-shadow-2"></div>
+
+                    <!-- Ana Bilet -->
+                    <div class="ep-ticket" id="epTicket">
+                        <div class="ep-ticket-top">
+                            <div class="ep-ticket-brand">
+                                <div class="ep-ticket-logo">
+                                    <div class="ep-ticket-logo-icon">🎫</div>
+                                    eBilet
+                                </div>
+                                <div class="ep-ticket-status">Geçersiz</div>
+                            </div>
+                            <span class="ep-ticket-emoji">🔍</span>
+                            <div class="ep-ticket-event-name">
+                                Sayfa Bulunamadı
+                            </div>
+                            <div class="ep-ticket-event-sub">
+                                Hata Kodu: 404 — Kayıp Bilet
+                            </div>
+                        </div>
+
+                        <!-- Perforasyon -->
+                        <div class="ep-ticket-perf">
+                            <div class="ep-ticket-perf-circle"></div>
+                            <div class="ep-ticket-perf-line"></div>
+                            <div class="ep-ticket-perf-circle"></div>
+                        </div>
+
+                        <div class="ep-ticket-bottom">
+                            <div class="ep-ticket-row">
+                                <div class="ep-ticket-field">
+                                    <div class="ep-ticket-field-label">Yer</div>
+                                    <div class="ep-ticket-field-val">
+                                        Bilinmiyor
+                                    </div>
+                                </div>
+                                <div class="ep-ticket-field">
+                                    <div class="ep-ticket-field-label">Tarih</div>
+                                    <div class="ep-ticket-field-val">
+                                        —/—/——
+                                    </div>
+                                </div>
+                                <div class="ep-ticket-field">
+                                    <div class="ep-ticket-field-label">Koltuk</div>
+                                    <div class="ep-ticket-field-val accent">
+                                        ???
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ep-ticket-barcode">
+                                <div class="ep-barcode-lines" id="epBarcodeLines">
+                                    <!-- JS ile doldurulacak -->
+                                </div>
+                                <div class="ep-barcode-text">
+                                    EB-404-NOT-FOUND
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Yüzen Etiketler -->
+                    <div class="ep-floating-tag ep-ft-1">
+                        <span class="ft-icon">❌</span>
+                        <span>Sayfa Bulunamadı</span>
+                    </div>
+                    <div class="ep-floating-tag ep-ft-2">
+                        <span class="ft-icon">🔍</span>
+                        <span>Aranıyor...</span>
+                    </div>
+                    <div class="ep-floating-tag ep-ft-3">
+                        <span class="ft-icon">⚠️</span>
+                        <span>Hata: 404</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ── Footer ─────────────────────────────────────────────── -->
+    <footer class="ep-footer">
+        <div class="ep-footer-inner">
+            <span class="ep-footer-copy">
+                © 2025 eBilet. Tüm hakları saklıdır.
+            </span>
+            <div class="ep-footer-links">
+                <a href="#">Gizlilik</a>
+                <a href="#">Kullanım Şartları</a>
+                <a href="#">Destek</a>
+                <a href="#">İletişim</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* ── Barkod Çizgileri ─────────────────────────────────── */
+        (function buildBarcode() {
+            const container = document.getElementById('epBarcodeLines');
+            if (!container) return;
+            const count = 28;
+            for (let i = 0; i < count; i++) {
+                const bar = document.createElement('i');
+                container.appendChild(bar);
+            }
+        })();
+
+        /* ── Yüzen Parçacıklar ────────────────────────────────── */
+        (function buildParticles() {
+            const container = document.getElementById('epParticles');
+            if (!container) return;
+
+            const emojis = ['🎫', '🎵', '⭐', '🎭', '⚽', '🎪', '🎤', '🎬'];
+            const count  = 14;
+
+            for (let i = 0; i < count; i++) {
+                const el   = document.createElement('div');
+                el.className = 'ep-particle';
+                el.textContent = emojis[i % emojis.length];
+
+                const left     = Math.random() * 100;
+                const duration = 12 + Math.random() * 16;
+                const delay    = Math.random() * 14;
+                const size     = 14 + Math.random() * 12;
+
+                el.style.cssText = `
+                    left: ${left}%;
+                    font-size: ${size}px;
+                    animation-duration: ${duration}s;
+                    animation-delay: ${delay}s;
+                `;
+                container.appendChild(el);
+            }
+        })();
+
+        /* ── Parallax (Mouse) ─────────────────────────────────── */
+        (function initParallax() {
+            const ticket = document.getElementById('epTicket');
+            const wrap   = document.getElementById('ticketWrap');
+            if (!ticket || !wrap) return;
+
+            let targetX = 0, targetY = 0;
+            let currentX = 0, currentY = 0;
+            let rafId;
+
+            document.addEventListener('mousemove', (e) => {
+                const cx = window.innerWidth  / 2;
+                const cy = window.innerHeight / 2;
+                targetX = (e.clientX - cx) / cx * 8;
+                targetY = (e.clientY - cy) / cy * 6;
+            });
+
+            document.addEventListener('mouseleave', () => {
+                targetX = 0;
+                targetY = 0;
+            });
+
+            function animate() {
+                currentX += (targetX - currentX) * 0.07;
+                currentY += (targetY - currentY) * 0.07;
+                ticket.style.transform =
+                    `perspective(900px)
+                     rotateY(${currentX}deg)
+                     rotateX(${-currentY}deg)`;
+                rafId = requestAnimationFrame(animate);
+            }
+            animate();
+
+            /* Hover'da animasyonu durdur */
+            wrap.addEventListener('mouseenter', () => {
+                ticket.style.animationPlayState = 'paused';
+            });
+            wrap.addEventListener('mouseleave', () => {
+                ticket.style.animationPlayState = 'running';
+                currentX = 0; currentY = 0;
+                ticket.style.transform = '';
+            });
+        })();
+
+        /* ── Geri Sayım (tarih alanını güncelle) ─────────────── */
+        (function updateDate() {
+            const dateEl = document.querySelector(
+                '.ep-ticket-field:nth-child(2) .ep-ticket-field-val'
+            );
+            if (!dateEl) return;
+            const now  = new Date();
+            const day  = String(now.getDate()).padStart(2, '0');
+            const mon  = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            dateEl.textContent = `${day}/${mon}/${year}`;
+        })();
+    </script>
+</body>
+</html>

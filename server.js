@@ -10,7 +10,7 @@ app.use(express.json());
 const dbConfig = {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    server: 'BILAL', // Bilgisayar ismini tekrar deneyelim
+    server: 'BILAL', 
     port: parseInt(process.env.DB_PORT) || 1433,
     database: process.env.DB_DATABASE,
     options: {
@@ -19,13 +19,11 @@ const dbConfig = {
     }
 };
 
-// MSSQL Bağlantısı
 async function connectDB() {
     try {
         await sql.connect(dbConfig);
         console.log('✅ MSSQL Bağlantısı Başarılı');
-        
-        // Örnek Tablo Oluşturma (Eğer yoksa)
+
         const tableCheck = await sql.query`
             IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Events' AND xtype='U')
             CREATE TABLE Events (
@@ -46,7 +44,6 @@ async function connectDB() {
             )
         `;
 
-        // Users Tablosu Oluşturma
         await sql.query`
             IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Users' AND xtype='U')
             CREATE TABLE Users (
@@ -66,15 +63,11 @@ async function connectDB() {
 
 connectDB();
 
-// --- AUTH ENDPOINTS ---
-
-// Kayıt Ol
 app.post('/api/register', async (req, res) => {
     try {
         const { fullName, email, phone, password } = req.body;
         console.log('📝 Kayıt isteği:', email);
-        
-        // Email kontrolü
+
         const checkUser = await sql.query`SELECT * FROM Users WHERE email = ${email}`;
         if (checkUser.recordset.length > 0) {
             console.log('⚠️ Email zaten var:', email);
@@ -92,7 +85,6 @@ app.post('/api/register', async (req, res) => {
     }
 });
 
-// Giriş Yap
 app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -100,7 +92,7 @@ app.post('/api/login', async (req, res) => {
         
         if (result.recordset.length > 0) {
             const user = result.recordset[0];
-            // Şifreyi göndermeyelim
+
             delete user.password;
             res.json({ message: 'Giriş başarılı', user });
         } else {
@@ -111,7 +103,6 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-// Tüm etkinlikleri getir
 app.get('/api/events', async (req, res) => {
     try {
         const result = await sql.query('SELECT * FROM Events');
@@ -121,7 +112,6 @@ app.get('/api/events', async (req, res) => {
     }
 });
 
-// Yeni etkinlik ekle
 app.post('/api/events', async (req, res) => {
     try {
         const { title, category, categoryLabel, date, day, month, time, venue, price, image, badge, badgeClass, icon } = req.body;
@@ -131,6 +121,14 @@ app.post('/api/events', async (req, res) => {
     } catch (err) {
         res.status(500).send(err.message);
     }
+});
+
+const path = require('path');
+app.use(express.static(path.join(__dirname, '.')));
+
+// 404 - Sayfa Bulunamadı (Tüm rotaların ve statik dosyaların EN ALTINDA olmalı)
+app.use((req, res) => {
+    res.status(404).sendFile(path.join(__dirname, 'view/404.html'));
 });
 
 const PORT = process.env.PORT || 5000;

@@ -1,15 +1,11 @@
-/* ================================================================
-   eBilet — Tamamen Yeni CSS Tasarımı
-   Konsept: Dark/Neon, Ticket-Shape Kartlar, Modern Layout
-   ================================================================ */
 
-/* ── RESET & BASE ──────────────────────────────────────────── */
+
 *, *::before, *::after {
     margin: 0; padding: 0; box-sizing: border-box;
 }
 
 :root {
-    /* Marka renkleri */
+    
     --accent:        #ff6b35;
     --accent-2:      #f7c59f;
     --accent-dark:   #e55a22;
@@ -20,7 +16,6 @@
     --amber:         #f59e0b;
     --blue:          #3b82f6;
 
-    /* Koyu tema */
     --dark-900:  #0a0a0f;
     --dark-800:  #111118;
     --dark-700:  #1a1a24;
@@ -28,35 +23,29 @@
     --dark-500:  #2d2d3d;
     --dark-400:  #3d3d50;
 
-    /* Açık tema */
     --bg:        #f8f7ff;
     --bg-card:   #ffffff;
     --bg-soft:   #f3f2ff;
 
-    /* Metin */
     --text:      #1a1a2e;
     --text-2:    #4a4a6a;
     --text-3:    #8888aa;
     --text-inv:  #ffffff;
 
-    /* Kenarlık */
     --border:    #e8e6f0;
     --border-2:  #f0eef8;
 
-    /* Gölge */
     --shadow-sm: 0 1px 4px rgba(124,58,237,0.06);
     --shadow-md: 0 4px 16px rgba(124,58,237,0.1);
     --shadow-lg: 0 8px 32px rgba(124,58,237,0.15);
     --shadow-xl: 0 16px 48px rgba(124,58,237,0.2);
 
-    /* Radius */
     --r-sm: 8px;
     --r-md: 12px;
     --r-lg: 16px;
     --r-xl: 24px;
     --r-full: 9999px;
 
-    /* Header */
     --header-h: 64px;
 }
 
@@ -80,9 +69,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     padding: 0 20px;
 }
 
-/* ================================================================
-   HEADER
-   ================================================================ */
 .site-header {
     position: sticky;
     top: 0;
@@ -100,7 +86,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     height: var(--header-h);
 }
 
-/* Logo */
 .logo {
     display: flex;
     align-items: center;
@@ -112,22 +97,10 @@ button { cursor: pointer; font-family: inherit; border: none; }
     flex-shrink: 0;
     text-decoration: none;
 }
-.logo-mark {
-    width: 36px; height: 36px;
-    background: linear-gradient(135deg, var(--accent), #ff8c42);
-    border-radius: var(--r-sm);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
-    box-shadow: 0 4px 12px var(--accent-glow);
-}
-.logo-mark.sm {
-    width: 28px; height: 28px;
-    font-size: 14px;
-}
+
+
 .logo-accent { color: var(--accent); }
 
-/* Nav */
 .header-nav {
     display: flex;
     align-items: center;
@@ -150,7 +123,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     background: rgba(255,107,53,0.12);
 }
 
-/* Header Search */
 .header-search {
     flex: 1;
     max-width: 360px;
@@ -206,7 +178,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transform: scale(1.03);
 }
 
-/* Header Actions */
 .header-actions {
     display: flex;
     align-items: center;
@@ -275,7 +246,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     box-shadow: 0 6px 18px var(--accent-glow);
 }
 
-/* Mobile Search Bar */
 .mobile-search-bar {
     display: none;
     background: var(--dark-700);
@@ -306,9 +276,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     display: flex; align-items: center; justify-content: center;
 }
 
-/* ================================================================
-   HERO
-   ================================================================ */
 .hero-section {
     background: var(--dark-900);
     position: relative;
@@ -328,7 +295,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     pointer-events: none;
 }
 
-/* Grid arka plan deseni */
 .hero-section::before {
     content: '';
     position: absolute; inset: 0;
@@ -397,7 +363,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     line-height: 1.7;
 }
 
-/* Hero Arama Kutusu */
 .hero-search-box {
     margin-bottom: 24px;
 }
@@ -460,7 +425,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     box-shadow: 0 6px 20px rgba(255,107,53,0.5);
 }
 
-/* Hero Tags */
 .hero-tags {
     display: flex;
     flex-wrap: wrap;
@@ -484,7 +448,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transform: translateY(-1px);
 }
 
-/* Hero Stats */
 .hero-stats {
     display: flex;
     flex-direction: column;
@@ -525,9 +488,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     margin-top: 2px;
 }
 
-/* ================================================================
-   KATEGORİ BANDI
-   ================================================================ */
 .category-band {
     background: #fff;
     border-bottom: 1px solid var(--border);
@@ -575,15 +535,9 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .cat-chip-icon { font-size: 16px; }
 
-/* ================================================================
-   PAGE BODY
-   ================================================================ */
 .main-layout { background: var(--bg); }
 .page-body { padding: 32px 0 60px; }
 
-/* ================================================================
-   CONTENT BLOCK
-   ================================================================ */
 .content-block {
     margin-bottom: 48px;
 }
@@ -628,7 +582,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 
 .block-header-right { display: flex; align-items: center; gap: 8px; }
 
-/* Arrow Buttons */
 .arrow-btn {
     width: 36px; height: 36px;
     border-radius: 50%;
@@ -646,7 +599,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transform: scale(1.05);
 }
 
-/* Sort Select */
 .sort-select {
     padding: 8px 14px;
     border: 1.5px solid var(--border);
@@ -662,9 +614,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .sort-select:focus { border-color: var(--accent); }
 
-/* ================================================================
-   ÖNCÜ BÖLÜM: Öne Çıkan Scroller
-   ================================================================ */
 .featured-scroller { position: relative; }
 .featured-track {
     display: flex;
@@ -678,7 +627,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .featured-track::-webkit-scrollbar { display: none; }
 
-/* ── Öne Çıkan Kart ────────────────────────────────────────── */
 .scroll-card {
     flex-shrink: 0;
     width: 220px;
@@ -804,9 +752,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transform: scale(1.1);
 }
 
-/* ================================================================
-   FILTER BAR
-   ================================================================ */
 .filter-bar {
     display: flex;
     gap: 6px;
@@ -835,16 +780,12 @@ button { cursor: pointer; font-family: inherit; border: none; }
     box-shadow: 0 4px 12px rgba(255,107,53,0.3);
 }
 
-/* ================================================================
-   EVENT GRID — Ticket-Style Kartlar
-   ================================================================ */
 .event-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
 }
 
-/* ── Dikey Kart (desktop) ──────────────────────────────────── */
 .event-card-v {
     background: var(--bg-card);
     border-radius: var(--r-lg);
@@ -895,7 +836,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .event-card-v:hover .ecv-img img { transform: scale(1.06); }
 
-/* Üst sol rozetler */
 .ecv-img .badge-top-left {
     position: absolute; top: 10px; left: 10px;
     display: flex; flex-direction: column; gap: 4px;
@@ -913,7 +853,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .badge.new        { background: var(--green); color: #fff; }
 .badge.best-seller{ background: var(--purple); color: #fff; }
 
-/* Tarih rozeti */
 .ecv-img .date-badge {
     position: absolute; bottom: 10px; right: 10px;
     background: rgba(0,0,0,0.75);
@@ -927,7 +866,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .date-badge .day   { font-size: 20px; font-weight: 800; line-height: 1; }
 .date-badge .month { font-size: 10px; text-transform: uppercase; opacity: 0.8; }
 
-/* Favori butonu */
 .ecv-img .fav-btn {
     position: absolute; bottom: 10px; left: 10px;
     width: 32px; height: 32px;
@@ -947,7 +885,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transform: scale(1.1);
 }
 
-/* Bilet delik efekti (perforasyon) */
 .ecv-body {
     padding: 14px 14px 16px;
     display: flex;
@@ -1033,7 +970,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     box-shadow: 0 5px 16px rgba(255,107,53,0.45);
 }
 
-/* ── Yatay Kart (mobil) ─────────────────────────────────────── */
 .event-card-h {
     display: none;
     background: var(--bg-card);
@@ -1126,9 +1062,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .ech-actions button:hover { color: var(--accent); }
 .ech-actions .fav-btn-h.liked { color: var(--accent); }
 
-/* ================================================================
-   LOAD MORE
-   ================================================================ */
 .load-more-wrap {
     display: flex;
     justify-content: center;
@@ -1155,9 +1088,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transform: translateY(-2px);
 }
 
-/* ================================================================
-   NASIL ÇALIŞIR
-   ================================================================ */
 .how-section { 
     background: var(--bg-card);
     border-radius: var(--r-xl);
@@ -1213,9 +1143,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     line-height: 1.5;
 }
 
-/* ================================================================
-   UYGULAMA BANNER
-   ================================================================ */
 .app-banner-section { margin-bottom: 0; }
 .app-banner {
     background: var(--dark-800);
@@ -1312,7 +1239,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     line-height: 1.4;
 }
 
-/* Telefon Mockup */
 .app-banner-visual { flex-shrink: 0; }
 .phone-mockup {
     width: 120px;
@@ -1359,9 +1285,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     margin-top: 8px;
 }
 
-/* ================================================================
-   FOOTER
-   ================================================================ */
 .site-footer { background: var(--dark-900); }
 .footer-top { padding: 52px 0 36px; }
 .footer-grid {
@@ -1443,9 +1366,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     font-weight: 500;
 }
 
-/* ================================================================
-   MODAL — Bilet Satın Alma
-   ================================================================ */
 .modal-overlay {
     display: none;
     position: fixed; inset: 0;
@@ -1475,7 +1395,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .ticket-modal { max-width: 480px; }
 .auth-modal   { max-width: 440px; }
 
-/* Modal Header */
 .modal-header {
     background: linear-gradient(135deg, var(--dark-800), var(--dark-600));
     padding: 22px 24px;
@@ -1525,7 +1444,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 
 .modal-body { padding: 24px; }
 
-/* Ticket Types */
 .ticket-types { 
     display: flex; 
     flex-direction: column; 
@@ -1571,7 +1489,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     color: var(--accent);
 }
 
-/* Qty */
 .qty-section {
     display: flex;
     align-items: center;
@@ -1615,7 +1532,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     color: var(--text);
 }
 
-/* Modal Total */
 .modal-total-bar {
     display: flex;
     justify-content: space-between;
@@ -1663,9 +1579,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     box-shadow: 0 10px 28px rgba(255,107,53,0.45);
 }
 
-/* ================================================================
-   AUTH MODAL
-   ================================================================ */
 .auth-modal-header {
     display: flex;
     align-items: center;
@@ -1713,7 +1626,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 
 .auth-body { padding: 22px; }
 
-/* Form Groups */
 .form-group { margin-bottom: 16px; }
 .form-group label {
     display: block;
@@ -1791,9 +1703,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     box-shadow: 0 10px 28px rgba(255,107,53,0.4);
 }
 
-/* ================================================================
-   SEPET SIDEBAR
-   ================================================================ */
 .cart-overlay {
     display: none;
     position: fixed; inset: 0;
@@ -1905,7 +1814,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     color: #fff;
 }
 
-/* Sepet Ürün */
 .cart-item {
     display: flex;
     gap: 12px;
@@ -1927,7 +1835,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .ci-remove:hover { color: var(--accent); }
 
-/* Sepet Footer */
 .cart-footer-panel {
     padding: 18px 22px;
     border-top: 1px solid var(--border);
@@ -1991,9 +1898,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .cfp-secure svg { color: var(--green); }
 
-/* ================================================================
-   TOAST
-   ================================================================ */
 .toast {
     position: fixed;
     bottom: 24px; right: 24px;
@@ -2015,9 +1919,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .toast.success { border-left: 3px solid var(--green); }
 .toast.error   { border-left: 3px solid var(--accent); }
 
-/* ================================================================
-   RESPONSIVE
-   ================================================================ */
 @media (max-width: 1199px) {
     .event-grid { grid-template-columns: repeat(3, 1fr); }
     .hero-title { font-size: 52px; }
@@ -2096,11 +1997,7 @@ button { cursor: pointer; font-family: inherit; border: none; }
     .how-step:not(.last)::after { display: none; }
     .footer-badges { justify-content: center; }
 }
-/* ================================================================
-   ÖDEME SAYFASI (odeme.html) — Yeni Tasarım
-   ================================================================ */
 
-/* ── Checkout Hero ─────────────────────────────────────────── */
 .checkout-hero {
     background: var(--dark-900);
     position: relative;
@@ -2127,7 +2024,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .checkout-hero-inner { position: relative; z-index: 1; }
 
-/* Breadcrumb */
 .co-breadcrumb {
     display: flex;
     align-items: center;
@@ -2144,7 +2040,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .co-breadcrumb span { color: rgba(255,255,255,0.8); font-weight: 600; }
 .co-breadcrumb svg { opacity: 0.4; }
 
-/* Hero Content Row */
 .co-hero-content {
     display: flex;
     align-items: center;
@@ -2197,7 +2092,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .co-sec-pill svg { color: var(--green); }
 
-/* ── Adım Göstergesi ────────────────────────────────────────── */
 .co-stepper {
     display: flex;
     align-items: center;
@@ -2280,7 +2174,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transition: width 0.5s ease;
 }
 
-/* ── Checkout Body ──────────────────────────────────────────── */
 .checkout-body-section {
     padding: 32px 0 60px;
     background: var(--bg);
@@ -2293,7 +2186,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .checkout-form-col { display: flex; flex-direction: column; gap: 0; }
 
-/* ── Panel ─────────────────────────────────────────────────── */
 .co-panel {
     background: var(--bg-card);
     border-radius: var(--r-xl);
@@ -2336,7 +2228,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 
 .co-panel-body { padding: 24px; }
 
-/* ── Form Elemanları ────────────────────────────────────────── */
 .co-form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -2405,7 +2296,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .co-info-note svg { flex-shrink: 0; margin-top: 1px; }
 
-/* ── Butonlar ───────────────────────────────────────────────── */
 .co-btn-primary {
     display: flex;
     align-items: center;
@@ -2466,7 +2356,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .co-link-btn:hover { color: var(--accent); }
 
-/* ── Ödeme Yöntemleri ───────────────────────────────────────── */
 .co-pay-methods {
     display: flex;
     flex-direction: column;
@@ -2535,7 +2424,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .cpm-card-logo.mc    { background: #eb001b; color: #fff; }
 .cpm-card-logo.troy  { background: #e30a17; color: #fff; }
 
-/* ── Kart Önizleme ──────────────────────────────────────────── */
 .co-card-preview {
     margin-bottom: 22px;
     display: flex;
@@ -2647,7 +2535,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     margin-left: auto;
 }
 
-/* ── Taksit Seçenekleri ─────────────────────────────────────── */
 .co-installment-block {
     margin-top: 20px;
     padding-top: 20px;
@@ -2719,7 +2606,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     white-space: nowrap;
 }
 
-/* ── Havale Formu ───────────────────────────────────────────── */
 .co-transfer-block {
     background: var(--bg-soft);
     border-radius: var(--r-lg);
@@ -2798,7 +2684,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .co-transfer-note svg { color: var(--amber); flex-shrink: 0; margin-top: 1px; }
 
-/* Mobil Ödeme */
 .co-mobile-block { padding: 4px 0; }
 .co-operator-grid {
     display: grid;
@@ -2828,7 +2713,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     background: rgba(255,107,53,0.05);
 }
 
-/* ── Başarı Paneli ──────────────────────────────────────────── */
 .co-success-panel { border: none; box-shadow: var(--shadow-lg); }
 .co-success-body {
     padding: 48px 32px;
@@ -2899,7 +2783,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     font-family: 'Courier New', monospace;
 }
 
-/* Bilet Kartı (başarı) */
 .co-ticket-card {
     display: flex;
     border-radius: var(--r-lg);
@@ -2951,7 +2834,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     text-align: left;
 }
 
-/* Barkod */
 .co-barcode {
     display: flex;
     flex-direction: column;
@@ -2989,7 +2871,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     max-width: 320px;
 }
 
-/* ── Sipariş Özeti Sidebar ──────────────────────────────────── */
 .co-summary-col { position: sticky; top: calc(var(--header-h) + 16px); }
 .co-summary-card {
     background: var(--bg-card);
@@ -3020,7 +2901,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .co-summary-items { padding: 14px 20px; }
 
-/* Sipariş ürün satırları (JS ile doldurulan) */
 .co-order-item {
     display: flex;
     align-items: center;
@@ -3040,7 +2920,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     flex-shrink: 0;
 }
 
-/* Kupon */
 .co-coupon-area { padding: 14px 20px; }
 .co-coupon-label {
     display: flex;
@@ -3150,11 +3029,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .co-trust-item:last-child { border-right: none; }
 .co-trust-item svg { color: var(--green); }
 
-/* ================================================================
-   PROFİL SAYFASI (profil.html) — Yeni Tasarım
-   ================================================================ */
-
-/* ── Profil Hero ────────────────────────────────────────────── */
 .profile-hero {
     background: var(--dark-900);
     position: relative;
@@ -3200,7 +3074,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .ph-breadcrumb span { color: rgba(255,255,255,0.7); font-weight: 600; }
 .ph-breadcrumb svg { opacity: 0.35; }
 
-/* Kullanıcı Satırı */
 .ph-user-row {
     display: flex;
     align-items: center;
@@ -3245,7 +3118,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     color: rgba(255,255,255,0.4);
 }
 
-/* Hızlı İstatistikler */
 .ph-quick-stats {
     display: flex;
     align-items: center;
@@ -3282,7 +3154,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     flex-shrink: 0;
 }
 
-/* Tab Navigasyonu */
 .ph-tabs {
     display: flex;
     gap: 2px;
@@ -3325,7 +3196,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .ph-tab svg { opacity: 0.6; }
 .ph-tab.active svg { opacity: 1; }
 
-/* ── Profil Body ────────────────────────────────────────────── */
 .profile-body-section {
     background: var(--bg);
     padding: 28px 0 60px;
@@ -3333,7 +3203,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 
 .profile-tab { animation: panelIn 0.25s ease; }
 
-/* ── PR Kart ────────────────────────────────────────────────── */
 .pr-card {
     background: var(--bg-card);
     border-radius: var(--r-xl);
@@ -3384,7 +3253,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .pr-card-action:hover { gap: 6px; }
 .pr-card-body { padding: 18px 20px; }
 
-/* Dashboard Grid */
 .pr-tab-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3392,7 +3260,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .pr-full-col { grid-column: 1 / -1; }
 
-/* Sipariş Geçmişi (JS doldurur) */
 .order-history { display: flex; flex-direction: column; }
 .order-history-item {
     display: flex;
@@ -3420,7 +3287,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .oh-status.upcoming  { background: rgba(255,107,53,0.1); color: var(--accent); }
 .oh-status.cancelled { background: #f3f4f6; color: var(--text-3); }
 
-/* Hızlı Aksiyonlar */
 .pr-quick-actions {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -3451,7 +3317,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .pr-qa-icon { font-size: 24px; }
 
-/* Üyelik Kartı */
 .pr-membership-card {
     border-radius: var(--r-lg);
     overflow: hidden;
@@ -3512,7 +3377,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transition: width 1s ease;
 }
 
-/* Tab Header */
 .pr-tab-header {
     margin-bottom: 20px;
 }
@@ -3533,7 +3397,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     flex-wrap: wrap;
 }
 
-/* Biletlerim */
 .my-tickets { display: flex; flex-direction: column; gap: 12px; }
 .my-ticket-card {
     background: var(--bg-card);
@@ -3625,21 +3488,18 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .btn-small.outline:hover { background: var(--accent); color: #fff; }
 
-/* Favoriler */
 .favorites-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 16px;
 }
 
-/* Ayarlar Sayfası */
 .pr-settings-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
 }
 
-/* Toggle */
 .pr-toggle-list { display: flex; flex-direction: column; }
 .pr-toggle-item {
     display: flex;
@@ -3688,7 +3548,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     transform: translateX(22px);
 }
 
-/* Güvenlik — Giriş Geçmişi */
 .pr-login-list { display: flex; flex-direction: column; gap: 0; }
 .pr-login-item {
     display: flex;
@@ -3723,7 +3582,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
     border-radius: var(--r-full);
 }
 
-/* Tehlikeli Bölge */
 .pr-danger-card { border-color: rgba(255,107,53,0.2); }
 .pr-danger-header {
     display: flex;
@@ -3771,9 +3629,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 }
 .pr-danger-btn:hover { background: var(--accent); color: #fff; }
 
-/* ================================================================
-   CHECKOUT + PROFİL RESPONSIVE
-   ================================================================ */
 @media (max-width: 1023px) {
     .checkout-layout { grid-template-columns: 1fr; }
     .co-summary-col { position: static; }
