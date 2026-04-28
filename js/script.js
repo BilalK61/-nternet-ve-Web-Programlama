@@ -1,5 +1,5 @@
 // ==================== ETKİNLİK VERİLERİ ====================
-const events = [
+let events = [
     {
         id: 1, title: "Trabzonspor - Fenerbahçe", category: "futbol",
         categoryLabel: "Futbol", date: "2025-03-15", day: "15", month: "Mar",
@@ -98,11 +98,30 @@ let currentSort = 'date';
 
 // ==================== BAŞLANGIÇ ====================
 document.addEventListener('DOMContentLoaded', () => {
+    fetchEvents(); // Veritabanından verileri çek
+    updateAuthUI(); // Giriş durumunu kontrol et
     renderFeaturedScroller();
     renderRecommendScroller();
     renderEventList(getFilteredSorted());
     updateLoadMore();
 });
+
+// ==================== VERİ ÇEKME ====================
+async function fetchEvents() {
+    try {
+        const response = await fetch('http://127.0.0.1:5000/api/events');
+        const data = await response.json();
+        if (response.ok) {
+            events = data;
+            renderFeaturedScroller();
+            renderRecommendScroller();
+            renderEventList(getFilteredSorted());
+            updateLoadMore();
+        }
+    } catch (err) {
+        console.error('Veri çekme hatası:', err);
+    }
+}
 
 // ==================== YARDIMCI FONKSİYONLAR ====================
 function formatDate(dateStr) {
@@ -179,7 +198,6 @@ function renderFeaturedScroller() {
 function renderRecommendScroller() {
     const track = document.getElementById('recommendTrack');
     if (!track) return;
-    // Rastgele sıralı öneriler
     const shuffled = [...events].sort(() => Math.random() - 0.5);
     track.innerHTML = shuffled.map(e => createScrollCard(e)).join('');
 }
@@ -192,7 +210,6 @@ function scrollCarousel(which, direction) {
     track.scrollBy({ left: amount, behavior: 'smooth' });
 }
 
-// ==================== DUAL LAYOUT EVENT LIST ====================
 function createVerticalCard(event) {
     const isFav = favoriteIds.includes(event.id);
     return `
@@ -287,8 +304,6 @@ function renderEventList(eventsToRender) {
         return;
     }
 
-    // Her kart hem vertical hem horizontal olarak oluşturulur
-    // CSS hangi versiyonu gösterecek onu yönetir
     container.innerHTML = visible.map((event, i) =>
         createVerticalCard(event) + createHorizontalCard(event, i === 0)
     ).join('');
@@ -308,7 +323,6 @@ function loadMoreEvents() {
     renderEventList(getFilteredSorted());
 }
 
-// ==================== FİLTRELEME ====================
 function filterEvents(category, btn) {
     currentFilter = category;
     displayedCount = 8;
@@ -325,20 +339,16 @@ function filterByCategory(category, btn, e) {
     currentFilter = category;
     displayedCount = 8;
 
-    // Sidebar links
     document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
     if (btn) btn.classList.add('active');
-
-    // Mobile category buttons
     document.querySelectorAll('.mobile-cat-btn').forEach(b => b.classList.remove('active'));
-    // sync mobile buttons
+
     document.querySelectorAll('.mobile-cat-btn').forEach(b => {
         const text = b.textContent.toLowerCase();
         if (category === 'all' && text.includes('tümü')) b.classList.add('active');
         else if (text.includes(category)) b.classList.add('active');
     });
 
-    // Pills sync
     document.querySelectorAll('.pill').forEach(p => {
         p.classList.remove('active');
         const pText = p.textContent.toLowerCase();
@@ -348,12 +358,10 @@ function filterByCategory(category, btn, e) {
 
     renderEventList(getFilteredSorted());
 
-    // Scroll to events section
     const sec = document.getElementById('eventsSection');
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// ==================== SIRALAMA ====================
 function sortEvents(value) {
     currentSort = value;
     displayedCount = 8;
@@ -578,30 +586,95 @@ function closeAuthModal() {
 }
 
 function switchAuthTab(tab, btn) {
-    document.querySelectorAll('.form-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
     if (btn) btn.classList.add('active');
 
     document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
     document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
-    document.getElementById('authTitle').textContent = tab === 'login' ? 'Giriş Yap' : 'Kayıt Ol';
 }
 
-function handleLogin() {
-    showToast('Başarıyla giriş yapıldı! Hoş geldiniz 👋', 'success');
-    closeAuthModal();
-    const loginBtn = document.getElementById('loginBtn');
-    if (loginBtn) loginBtn.textContent = '👤 Hesabım';
-    const registerBtn = document.getElementById('registerBtn');
-    if (registerBtn) registerBtn.style.display = 'none';
+async function handleLogin() {
+    const email = document.getElementById('loginEmail')?.value;
+    const password = document.getElementById('loginPassword')?.value;
+
+    if (!email || !password) {
+        showToast('Lütfen tüm alanları doldurun!', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch('http://127.0.0.1:5000/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+            showToast('Başarıyla giriş yapıldı! Hoş geldiniz 👋', 'success');
+            localStorage.setItem('ebilet_user', JSON.stringify(data.user));
+            closeAuthModal();
+            updateAuthUI();
+        } else {
+            showToast(data.message || 'Giriş başarısız', 'error');
+        }
+    } catch (err) {
+        showToast('Sunucuya bağlanılamadı.', 'error');
+    }
 }
 
-function handleRegister() {
-    showToast('Hesabınız oluşturuldu! Hoş geldiniz 🎉', 'success');
-    closeAuthModal();
+async function handleRegister() {
+    const fullName = document.getElementById('regFullName')?.value;
+    const email = document.getElementById('regEmail')?.value;
+    const phone = document.getElementById('regPhone')?.value;
+    const password = document.getElementById('regPassword')?.value;
+
+    if (!fullName || !email || !password) {
+        showToast('Lütfen gerekli alanları doldurun!', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch('http://127.0.0.1:5000/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName, email, phone, password })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+            showToast('Hesabınız oluşturuldu! Şimdi giriş yapabilirsiniz.', 'success');
+            switchAuthTab('login', document.querySelectorAll('.form-tab')[0]);
+        } else {
+            showToast(data.message || 'Kayıt başarısız', 'error');
+        }
+    } catch (err) {
+        showToast('Sunucuya bağlanılamadı.', 'error');
+    }
+}
+
+function updateAuthUI() {
+    const userJson = localStorage.getItem('ebilet_user');
+    if (!userJson) return;
+    
+    const user = JSON.parse(userJson);
     const loginBtn = document.getElementById('loginBtn');
-    if (loginBtn) loginBtn.textContent = '👤 Hesabım';
     const registerBtn = document.getElementById('registerBtn');
-    if (registerBtn) registerBtn.style.display = 'none';
+
+    if (user && loginBtn) {
+        loginBtn.innerHTML = `👤 ${user.fullName}`;
+        loginBtn.onclick = () => window.location.href = 'profil.html';
+        
+        if (registerBtn) {
+            registerBtn.textContent = '🚪 Çıkış';
+            registerBtn.onclick = handleLogout;
+        }
+    }
+}
+
+function handleLogout() {
+    localStorage.removeItem('ebilet_user');
+    window.location.href = 'index.html';
 }
 
 // ==================== TOAST ====================
@@ -844,51 +917,76 @@ function completePayment() {
 
 // ── PROFİL ──
 function loadProfile() {
+    const userJson = localStorage.getItem('ebilet_user');
+    if (!userJson) {
+        window.location.href = 'index.html'; // Giriş yapılmamışsa ana sayfaya at
+        return;
+    }
+    const user = JSON.parse(userJson);
+
+    // Profil Kartı Bilgileri
+    const pName = document.getElementById('profileName');
+    const pEmail = document.getElementById('profileEmail');
+    const pAvatar = document.getElementById('avatarCircle');
+    const mcName = document.getElementById('mcName');
+
+    if (pName) pName.textContent = user.fullName;
+    if (pEmail) pEmail.textContent = user.email;
+    if (mcName) mcName.textContent = user.fullName;
+    
+    // Avatar baş harfleri (Örn: "Bilal Kahraman" -> "BK")
+    if (pAvatar) {
+        const initials = user.fullName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        pAvatar.textContent = initials;
+    }
+
+    // Ayarlar Formu Bilgileri (profil.html'deki ID'lerle tam uyumlu)
+    const setFirstName = document.getElementById('settingFirstName');
+    const setEmail = document.getElementById('settingEmail');
+    const setPhone = document.getElementById('settingPhone');
+    
+    if (setFirstName) setFirstName.value = user.fullName;
+    if (setEmail) setEmail.value = user.email;
+    if (setPhone) setPhone.value = user.phone || '';
+
     renderRecentOrders();
     renderMyTickets('all');
     renderFavorites();
 }
 
 function showProfileTab(tabName, btn) {
-    // Tab içeriklerini gizle
+    // 1. Tüm tab içeriklerini gizle
     document.querySelectorAll('.profile-tab').forEach(t => t.style.display = 'none');
     
-    // Desktop menü aktifliği
+    // 2. Tüm üst sekmelerin (ph-tab) aktifliğini kaldır
+    document.querySelectorAll('.ph-tab').forEach(t => t.classList.remove('active'));
+    
+    // 3. Varsa yan menü öğelerinin aktifliğini kaldır
+    
     document.querySelectorAll('.profile-menu-item').forEach(m => m.classList.remove('active'));
     
-    // Mobil tab aktifliği
+    // 4. Varsa mobil tab öğelerinin aktifliğini kaldır
     document.querySelectorAll('.mobile-profile-tab').forEach(m => m.classList.remove('active'));
     
-    // Aktif tab'ı göster
-    const tab = document.getElementById(`tab-${tabName}`);
-    if (tab) tab.style.display = 'block';
+    // 5. İlgili içeriği göster
+    const targetTab = document.getElementById(`tab-${tabName}`);
+    if (targetTab) targetTab.style.display = 'block';
     
-    // Hangi butondan tıklandıysa onu aktif yap
+    // 6. Tıklanan butonu aktif yap
     if (btn) {
         btn.classList.add('active');
-        
-        // Eğer desktop menüden tıklandıysa, mobil tab'ı da senkronize et
-        const tabIndex = {
-            'dashboard': 0, 'tickets': 1, 'favorites': 2, 
-            'settings': 3, 'security': 4
+    } else {
+        // Eğer buton dışarıdan tetiklendiyse (Örn: "Tümünü Gör" butonu), ilgili ph-tab'ı bul ve aktif yap
+        const tabs = {
+            'dashboard': 0, 'tickets': 1, 'favorites': 2, 'settings': 3, 'security': 4
         };
-        const idx = tabIndex[tabName];
-        
-        // Desktop menu sync
-        const desktopBtns = document.querySelectorAll('.profile-menu-item');
-        desktopBtns.forEach(b => b.classList.remove('active'));
-        if (desktopBtns[idx]) desktopBtns[idx].classList.add('active');
-        
-        // Mobile tab sync
-        const mobileBtns = document.querySelectorAll('.mobile-profile-tab');
-        mobileBtns.forEach(b => b.classList.remove('active'));
-        if (mobileBtns[idx]) mobileBtns[idx].classList.add('active');
+        const idx = tabs[tabName];
+        const allPhTabs = document.querySelectorAll('.ph-tab');
+        if (allPhTabs[idx]) allPhTabs[idx].classList.add('active');
     }
     
-    // Sayfayı yukarı kaydır (mobilde)
-    if (window.innerWidth < 768) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    // Sayfayı yukarı kaydır (mobilde kullanışlı)
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderRecentOrders() {
