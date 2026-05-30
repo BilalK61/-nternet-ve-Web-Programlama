@@ -4,83 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>eBilet - Online Bilet Satış Platformu</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
+<body data-header="default">
 
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="index.html" class="logo">
-                e<span class="logo-accent">Bilet</span>
-            </a>
-
-            <nav class="header-nav">
-                <a href="#" class="nav-link active">Keşfet</a>
-                <a href="#" class="nav-link">Konserler</a>
-                <a href="#" class="nav-link">Spor</a>
-                <a href="#" class="nav-link">Tiyatro</a>
-                <a href="#" class="nav-link">Festivaller</a>
-            </nav>
-
-            <div class="header-search" id="headerSearch">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
-                     stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <input type="text" id="searchInput" 
-                       placeholder="Etkinlik veya sanatçı ara...">
-                <select id="searchCategory">
-                    <option value="all">Tümü</option>
-                    <option value="futbol">⚽ Futbol</option>
-                    <option value="konser">🎵 Konser</option>
-                    <option value="tiyatro">🎭 Tiyatro</option>
-                    <option value="sinema">🎬 Sinema</option>
-                    <option value="stand-up">🎤 Stand-Up</option>
-                </select>
-                <button class="search-btn" onclick="searchEvents()">Ara</button>
-            </div>
-
-            <div class="header-actions">
-                <button class="header-icon-btn" id="mobileSearchToggle" 
-                        onclick="toggleMobileSearch()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" 
-                         stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                </button>
-                <button class="header-icon-btn cart-icon-btn" id="cartBtn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" 
-                         stroke="currentColor" stroke-width="2">
-                        <circle cx="9" cy="21" r="1"/>
-                        <circle cx="20" cy="21" r="1"/>
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 
-                                 2 0 0 0 2-1.61L23 6H6"/>
-                    </svg>
-                    <span class="cart-badge" id="cartCount">0</span>
-                </button>
-                <button class="btn-header-login" id="loginBtn">Giriş Yap</button>
-                <button class="btn-header-register" id="registerBtn">Kayıt Ol</button>
-            </div>
-        </div>
-
-        <div class="mobile-search-bar" id="mobileSearchBar">
-            <div class="container">
-                <div class="mobile-search-inner">
-                    <input type="text" id="mobileSearchInput" 
-                           placeholder="Etkinlik ara...">
-                    <button onclick="searchEvents()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
-                             stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"/>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
+    <div id="header-root"></div>
 
     <main class="main-layout">
 
@@ -95,8 +24,8 @@
                     </div>
                     <h1 class="hero-title">
                         Sahneye En<br>
-                        <span class="hero-gradient-text">Yakın Sen</span><br>
-                        Ol
+                        <span class="hero-gradient-text">Yakın Sen Ol</span><br>
+
                     </h1>
                     <p class="hero-desc">
                         Konserler, maçlar, festivaller ve daha fazlası için 
@@ -133,40 +62,40 @@
                     </div>
                     <div class="hero-tags">
                         <span class="hero-tag" onclick="filterByCategory('konser', this, event)">
-                            🎵 Konser
+                            <i class="fi fi-rr-music-alt fi-icon fi-inline"></i> Konser
                         </span>
                         <span class="hero-tag" onclick="filterByCategory('futbol', this, event)">
-                            ⚽ Futbol
+                            <i class="fi fi-rr-football fi-icon fi-inline"></i> Futbol
                         </span>
                         <span class="hero-tag" onclick="filterByCategory('festival', this, event)">
-                            🎪 Festival
+                            <i class="fi fi-rr-star fi-icon fi-inline"></i> Festival
                         </span>
                         <span class="hero-tag" onclick="filterByCategory('stand-up', this, event)">
-                            🎤 Stand-Up
+                            <i class="fi fi-rr-microphone fi-icon fi-inline"></i> Stand-Up
                         </span>
                         <span class="hero-tag" onclick="filterByCategory('tiyatro', this, event)">
-                            🎭 Tiyatro
+                            <i class="fi fi-rr-theater-masks fi-icon fi-inline"></i> Tiyatro
                         </span>
                     </div>
                 </div>
                 <div class="hero-stats">
                     <div class="hero-stat-card">
-                        <div class="hsc-icon">🎫</div>
+                        <div class="hsc-icon"><i class="fi fi-rr-ticket"></i></div>
                         <div class="hsc-number">1500+</div>
                         <div class="hsc-label">Aktif Etkinlik</div>
                     </div>
                     <div class="hero-stat-card featured">
-                        <div class="hsc-icon">👥</div>
+                        <div class="hsc-icon"><i class="fi fi-rr-users"></i></div>
                         <div class="hsc-number">3M+</div>
                         <div class="hsc-label">Mutlu Müşteri</div>
                     </div>
                     <div class="hero-stat-card">
-                        <div class="hsc-icon">🏟️</div>
+                        <div class="hsc-icon"><i class="fi fi-rr-court-sport"></i></div>
                         <div class="hsc-number">250+</div>
                         <div class="hsc-label">Mekan</div>
                     </div>
                     <div class="hero-stat-card">
-                        <div class="hsc-icon">⭐</div>
+                        <div class="hsc-icon"><i class="fi fi-rr-star"></i></div>
                         <div class="hsc-number">4.9</div>
                         <div class="hsc-label">Kullanıcı Puanı</div>
                     </div>
@@ -179,37 +108,37 @@
                 <div class="cat-scroll" id="catScroll">
                     <button class="cat-chip active" 
                             onclick="filterByCategory('all', this, event)">
-                        <span class="cat-chip-icon">🔥</span>
+                        <span class="cat-chip-icon"><i class="fi fi-rr-flame"></i></span>
                         <span>Tümü</span>
                     </button>
                     <button class="cat-chip" 
                             onclick="filterByCategory('konser', this, event)">
-                        <span class="cat-chip-icon">🎵</span>
+                        <span class="cat-chip-icon"><i class="fi fi-rr-music-alt"></i></span>
                         <span>Konserler</span>
                     </button>
                     <button class="cat-chip" 
                             onclick="filterByCategory('futbol', this, event)">
-                        <span class="cat-chip-icon">⚽</span>
+                        <span class="cat-chip-icon"><i class="fi fi-rr-football"></i></span>
                         <span>Futbol</span>
                     </button>
                     <button class="cat-chip" 
                             onclick="filterByCategory('tiyatro', this, event)">
-                        <span class="cat-chip-icon">🎭</span>
+                        <span class="cat-chip-icon"><i class="fi fi-rr-theater-masks"></i></span>
                         <span>Tiyatro</span>
                     </button>
                     <button class="cat-chip" 
                             onclick="filterByCategory('sinema', this, event)">
-                        <span class="cat-chip-icon">🎬</span>
+                        <span class="cat-chip-icon"><i class="fi fi-rr-film"></i></span>
                         <span>Sinema</span>
                     </button>
                     <button class="cat-chip" 
                             onclick="filterByCategory('stand-up', this, event)">
-                        <span class="cat-chip-icon">🎤</span>
+                        <span class="cat-chip-icon"><i class="fi fi-rr-microphone"></i></span>
                         <span>Stand-Up</span>
                     </button>
                     <button class="cat-chip" 
                             onclick="filterByCategory('festival', this, event)">
-                        <span class="cat-chip-icon">🎪</span>
+                        <span class="cat-chip-icon"><i class="fi fi-rr-star"></i></span>
                         <span>Festival</span>
                     </button>
                 </div>
@@ -273,19 +202,19 @@
                         Tümü
                     </button>
                     <button class="filter-btn" onclick="filterEvents('futbol', this)">
-                        ⚽ Futbol
+                        <i class="fi fi-rr-football fi-icon fi-inline"></i> Futbol
                     </button>
                     <button class="filter-btn" onclick="filterEvents('konser', this)">
-                        🎵 Konser
+                        <i class="fi fi-rr-music-alt fi-icon fi-inline"></i> Konser
                     </button>
                     <button class="filter-btn" onclick="filterEvents('tiyatro', this)">
-                        🎭 Tiyatro
+                        <i class="fi fi-rr-theater-masks fi-icon fi-inline"></i> Tiyatro
                     </button>
                     <button class="filter-btn" onclick="filterEvents('sinema', this)">
-                        🎬 Sinema
+                        <i class="fi fi-rr-film fi-icon fi-inline"></i> Sinema
                     </button>
                     <button class="filter-btn" onclick="filterEvents('stand-up', this)">
-                        🎤 Stand-Up
+                        <i class="fi fi-rr-microphone fi-icon fi-inline"></i> Stand-Up
                     </button>
                 </div>
 
@@ -317,28 +246,28 @@
                 <div class="how-grid">
                     <div class="how-step">
                         <div class="how-step-num">01</div>
-                        <div class="how-step-icon">🔍</div>
+                        <div class="how-step-icon"><i class="fi fi-rr-search"></i></div>
                         <h3>Etkinlik Seç</h3>
                         <p>Binlerce etkinlik arasından beğendiğini bul</p>
                         <div class="how-step-line"></div>
                     </div>
                     <div class="how-step">
                         <div class="how-step-num">02</div>
-                        <div class="how-step-icon">🎟️</div>
+                        <div class="how-step-icon"><i class="fi fi-rr-ticket"></i></div>
                         <h3>Bilet Türü Belirle</h3>
                         <p>Standart, VIP veya Premium seçeneklerden birini al</p>
                         <div class="how-step-line"></div>
                     </div>
                     <div class="how-step">
                         <div class="how-step-num">03</div>
-                        <div class="how-step-icon">💳</div>
+                        <div class="how-step-icon"><i class="fi fi-rr-credit-card"></i></div>
                         <h3>Güvenli Öde</h3>
                         <p>SSL şifreli ödeme ile güvenle işlemini tamamla</p>
                         <div class="how-step-line"></div>
                     </div>
                     <div class="how-step last">
                         <div class="how-step-num">04</div>
-                        <div class="how-step-icon">🎉</div>
+                        <div class="how-step-icon"><i class="fi fi-rr-glass-cheers"></i></div>
                         <h3>Eğlenmeye Git!</h3>
                         <p>E-biletini cebine al, sahneye en yakın sen ol</p>
                     </div>
@@ -350,7 +279,7 @@
                     <div class="app-banner-bg"></div>
                     <div class="app-banner-content">
                         <div class="app-banner-text">
-                            <div class="app-badge">📱 Mobil Uygulama</div>
+                            <div class="app-badge"><i class="fi fi-rr-smartphone fi-icon fi-inline"></i> Mobil Uygulama</div>
                             <h2>Biletlerini Her Zaman Yanında Taşı</h2>
                             <p>
                                 iOS ve Android uygulamalarımızla etkinlikleri takip et, 
@@ -372,7 +301,7 @@
                                     <div class="phone-content">
                                         <div class="pc-item"></div>
                                         <div class="pc-item short"></div>
-                                        <div class="pc-ticket">🎫</div>
+                                        <div class="pc-ticket"><i class="fi fi-rr-ticket"></i></div>
                                     </div>
                                 </div>
                             </div>
@@ -463,9 +392,9 @@
             <div class="container footer-bottom-inner">
                 <span>© 2025 eBilet. Tüm hakları saklıdır.</span>
                 <div class="footer-badges">
-                    <span class="f-badge">🔒 SSL Güvenli</span>
-                    <span class="f-badge">✅ Güvenilir Ödeme</span>
-                    <span class="f-badge">📱 Mobil Uyumlu</span>
+                    <span class="f-badge"><i class="fi fi-rr-lock fi-icon fi-inline"></i> SSL Güvenli</span>
+                    <span class="f-badge"><i class="fi fi-rr-check fi-icon fi-inline"></i> Güvenilir Ödeme</span>
+                    <span class="f-badge"><i class="fi fi-rr-smartphone fi-icon fi-inline"></i> Mobil Uyumlu</span>
                 </div>
             </div>
         </div>
@@ -490,7 +419,7 @@
                 <div class="ticket-types">
                     <div class="ttype selected" onclick="selectTicketType(this, 1)">
                         <div class="ttype-left">
-                            <div class="ttype-icon">🪑</div>
+                            <div class="ttype-icon"><i class="fi fi-rr-chair"></i></div>
                             <div>
                                 <h4>Standart</h4>
                                 <p>Numaralı koltuk, genel giriş</p>
@@ -500,7 +429,7 @@
                     </div>
                     <div class="ttype" onclick="selectTicketType(this, 1.5)">
                         <div class="ttype-left">
-                            <div class="ttype-icon">⭐</div>
+                            <div class="ttype-icon"><i class="fi fi-rr-star"></i></div>
                             <div>
                                 <h4>VIP</h4>
                                 <p>Ön sıra, özel giriş, ikram dahil</p>
@@ -510,7 +439,7 @@
                     </div>
                     <div class="ttype" onclick="selectTicketType(this, 2.5)">
                         <div class="ttype-left">
-                            <div class="ttype-icon">👑</div>
+                            <div class="ttype-icon"><i class="fi fi-rr-crown"></i></div>
                             <div>
                                 <h4>Premium Loca</h4>
                                 <p>Özel loca, tam ikram, park yeri</p>
@@ -572,9 +501,9 @@
                         onclick="switchAuthTab('register', this)">Kayıt Ol</button>
             </div>
             <div class="modal-body auth-body">
-                <div id="loginForm">
+                <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
                     <div class="form-group">
-                        <label>E-posta Adresi</label>
+                        <label for="loginEmail">E-posta Adresi</label>
                         <div class="input-wrap">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
                                  stroke="currentColor" stroke-width="2">
@@ -582,18 +511,18 @@
                                          0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                                 <polyline points="22,6 12,13 2,6"/>
                             </svg>
-                            <input type="email" id="loginEmail" placeholder="ornek@email.com">
+                            <input type="email" id="loginEmail" name="email" placeholder="ornek@email.com" autocomplete="email" required>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Şifre</label>
+                        <label for="loginPassword">Şifre</label>
                         <div class="input-wrap">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
                                  stroke="currentColor" stroke-width="2">
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
-                            <input type="password" id="loginPassword" placeholder="••••••••">
+                            <input type="password" id="loginPassword" name="password" placeholder="••••••••" autocomplete="current-password" required>
                         </div>
                     </div>
                     <div class="form-extras">
@@ -602,28 +531,28 @@
                         </label>
                         <a href="#" class="forgot-link">Şifremi unuttum</a>
                     </div>
-                    <button class="btn-auth" onclick="handleLogin()">
+                    <button type="submit" class="btn-auth">
                         Giriş Yap
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
                              stroke="currentColor" stroke-width="2.5">
                             <polyline points="9 18 15 12 9 6"/>
                         </svg>
                     </button>
-                </div>
-                <div id="registerForm" style="display:none;">
+                </form>
+                <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)" novalidate>
                     <div class="form-group">
-                        <label>Ad Soyad</label>
+                        <label for="regFullName">Ad Soyad</label>
                         <div class="input-wrap">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
                                  stroke="currentColor" stroke-width="2">
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                                 <circle cx="12" cy="7" r="4"/>
                             </svg>
-                            <input type="text" id="regFullName" placeholder="Adınız Soyadınız">
+                            <input type="text" id="regFullName" name="fullName" placeholder="Adınız Soyadınız" autocomplete="name" required>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>E-posta</label>
+                        <label for="regEmail">E-posta</label>
                         <div class="input-wrap">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
                                  stroke="currentColor" stroke-width="2">
@@ -631,11 +560,11 @@
                                          0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                                 <polyline points="22,6 12,13 2,6"/>
                             </svg>
-                            <input type="email" id="regEmail" placeholder="ornek@email.com">
+                            <input type="email" id="regEmail" name="email" placeholder="ornek@email.com" autocomplete="email" required>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Telefon</label>
+                        <label for="regPhone">Telefon</label>
                         <div class="input-wrap">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
                                  stroke="currentColor" stroke-width="2">
@@ -647,28 +576,28 @@
                                          2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 
                                          1 22 16.92z"/>
                             </svg>
-                            <input type="tel" id="regPhone" placeholder="05XX XXX XX XX">
+                            <input type="tel" id="regPhone" name="phone" placeholder="05XX XXX XX XX" autocomplete="tel">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Şifre</label>
+                        <label for="regPassword">Şifre</label>
                         <div class="input-wrap">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
                                  stroke="currentColor" stroke-width="2">
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
-                            <input type="password" id="regPassword" placeholder="En az 6 karakter">
+                            <input type="password" id="regPassword" name="password" placeholder="En az 6 karakter" autocomplete="new-password" minlength="6" required>
                         </div>
                     </div>
-                    <button class="btn-auth" onclick="handleRegister()">
+                    <button type="submit" class="btn-auth">
                         Hesap Oluştur
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
                              stroke="currentColor" stroke-width="2.5">
                             <polyline points="9 18 15 12 9 6"/>
                         </svg>
                     </button>
-                </div>
+                </form>
             </div>
         </div>
     </div>
@@ -677,7 +606,7 @@
     <div class="cart-sidebar" id="cartSidebar">
         <div class="cart-sidebar-header">
             <div class="csh-left">
-                <div class="csh-icon">🛒</div>
+                <div class="csh-icon"><i class="fi fi-rr-shopping-cart"></i></div>
                 <div>
                     <h2>Sepetim</h2>
                     <p id="cartItemCount">0 ürün</p>
@@ -693,7 +622,7 @@
         </div>
         <div class="cart-body" id="cartItems">
             <div class="cart-empty-state">
-                <div class="ces-icon">🎫</div>
+                <div class="ces-icon"><i class="fi fi-rr-ticket"></i></div>
                 <h3>Sepetiniz Boş</h3>
                 <p>Harika etkinlikleri keşfetmeye başlayın!</p>
                 <button class="ces-browse-btn" onclick="closeCart()">
@@ -735,6 +664,14 @@
 
     <div class="toast" id="toast"></div>
 
+    <script src="../js/state.js"></script>
+    <script src="../js/icons.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/header.js"></script>
+    <script src="../js/locations.js"></script>
+    <script src="../js/events.js"></script>
+    <script src="../js/cart.js"></script>
     <script src="../js/script.js"></script>
 </body>
 </html>

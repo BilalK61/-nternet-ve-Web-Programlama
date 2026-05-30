@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etkinlik Detayı | eBilet</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/event-detail.css">
+</head>
+<body class="event-detail-page" data-header="default">
+
+<div id="header-root"></div>
+
+<main class="container" id="eventDetailRoot">
+    <div class="ed-loading">Etkinlik yükleniyor...</div>
+</main>
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-sidebar-header">
+        <div class="csh-left">
+            <div class="csh-icon"><i class="fi fi-rr-shopping-cart"></i></div>
+            <div>
+                <h2>Sepetim</h2>
+                <p id="cartItemCount">0 ürün</p>
+            </div>
+        </div>
+        <button class="cart-close-btn" onclick="closeCart()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+    </div>
+    <div class="cart-body" id="cartItems"></div>
+    <div class="cart-footer-panel" id="cartFooter" style="display:none;">
+        <div class="cfp-row">
+            <span>Ara Toplam</span>
+            <span id="cartSubtotal">₺0</span>
+        </div>
+        <div class="cfp-divider"></div>
+        <div class="cfp-total">
+            <span>Toplam</span>
+            <span class="cfp-total-price" id="cartTotalPrice">₺0</span>
+        </div>
+        <button class="btn-checkout-now" onclick="checkout()">
+            Ödemeye Geç
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/state.js"></script>
+<script src="../js/icons.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/header.js"></script>
+<script src="../js/locations.js"></script>
+<script src="../js/cart.js"></script>
+<script src="../js/event-detail.js"></script>
+<script src="../js/script.js"></script>
+</body>
+</html>

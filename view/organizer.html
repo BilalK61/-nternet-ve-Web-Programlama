@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizatör | eBilet</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+<div class="panel-shell">
+    <div class="panel-overlay" id="panelOverlay" onclick="closePanelSidebar()"></div>
+
+    <aside class="panel-sidebar" id="panelSidebar">
+        <div class="panel-brand">
+            <a href="index.html" class="logo">e<span>Bilet</span></a>
+            <div class="panel-role">Organizatör Paneli</div>
+        </div>
+        <nav class="panel-nav">
+            <button class="panel-nav-item active" data-panel="dashboard" data-title="Genel Bakış"
+                    onclick="showOrganizerPanel('dashboard', this)">Genel Bakış</button>
+            <button class="panel-nav-item" data-panel="addEvent" data-title="Yeni Etkinlik"
+                    onclick="showOrganizerPanel('addEvent', this)">Yeni Etkinlik</button>
+            <button class="panel-nav-item" data-panel="myEvents" data-title="Etkinliklerim"
+                    onclick="showOrganizerPanel('myEvents', this)">Etkinliklerim</button>
+            <a href="index.html" class="panel-nav-item">Siteye Dön</a>
+        </nav>
+        <div class="panel-footer">
+            <div class="panel-user" id="panelUserName">Organizatör</div>
+            <div class="panel-user-role" id="panelUserRole">Etkinlik Yöneticisi</div>
+            <button class="panel-logout" onclick="handleLogout()">Çıkış Yap</button>
+        </div>
+    </aside>
+
+    <div class="panel-main">
+        <header class="panel-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button class="panel-menu-btn" onclick="openPanelSidebar()"><i class="fi fi-rr-menu-burger"></i></button>
+                <h1 id="pageTitle">Genel Bakış</h1>
+            </div>
+            <div class="panel-header-actions">
+                <button class="panel-btn primary" onclick="showOrganizerPanel('addEvent', document.querySelector('[data-panel=addEvent]'))">
+                    Yeni Etkinlik
+                </button>
+            </div>
+        </header>
+
+        <div class="panel-content">
+
+            <section class="panel-section active" id="panel-dashboard">
+                <div class="panel-stats">
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="statActive">0</div>
+                        <div class="panel-stat-label">Aktif Etkinlik</div>
+                    </div>
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="statTickets">0</div>
+                        <div class="panel-stat-label">Toplam Kapasite</div>
+                    </div>
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="statRevenue">₺0</div>
+                        <div class="panel-stat-label">Tahmini Gelir</div>
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <div class="panel-card-header"><h2>Son Etkinliklerim</h2></div>
+                    <div class="panel-card-body panel-table-wrap">
+                        <table class="panel-table">
+                            <thead>
+                                <tr>
+                                    <th>Etkinlik</th>
+                                    <th>Tarih</th>
+                                    <th>Kategori</th>
+                                    <th>Fiyat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardEventsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="panel-addEvent">
+                <div class="panel-card">
+                    <div class="panel-card-header"><h2>Yeni Etkinlik Ekle</h2></div>
+                    <div class="panel-card-body padded">
+                        <form class="panel-form" id="addEventForm" onsubmit="saveEvent(event)">
+                            <div class="panel-field panel-form-full">
+                                <label for="eventTitle">Etkinlik Başlığı</label>
+                                <input type="text" id="eventTitle" placeholder="Örn: Trabzonspor - Galatasaray" required>
+                            </div>
+                            <div class="panel-field">
+                                <label for="eventCategory">Kategori</label>
+                                <select id="eventCategory">
+                                    <option value="futbol">Futbol</option>
+                                    <option value="konser">Konser</option>
+                                    <option value="tiyatro">Tiyatro</option>
+                                    <option value="sinema">Sinema</option>
+                                    <option value="stand-up">Stand-Up</option>
+                                    <option value="festival">Festival</option>
+                                </select>
+                            </div>
+                            <div class="panel-field">
+                                <label for="eventVenue">Mekan</label>
+                                <input type="text" id="eventVenue" placeholder="Örn: Papara Park">
+                            </div>
+                            <div class="panel-field">
+                                <label for="eventIl">İl</label>
+                                <select id="eventIl" required onchange="loadIlceler(this.value)">
+                                    <option value="">Yükleniyor...</option>
+                                </select>
+                            </div>
+                            <div class="panel-field">
+                                <label for="eventIlce">İlçe</label>
+                                <select id="eventIlce" required disabled onchange="loadMahallelerByIlce(this.value)">
+                                    <option value="">Önce il seçin</option>
+                                </select>
+                            </div>
+                            <div class="panel-field">
+                                <label for="eventMahalle">Mahalle</label>
+                                <select id="eventMahalle" required disabled>
+                                    <option value="">Önce ilçe seçin</option>
+                                </select>
+                            </div>
+                            <div class="panel-field">
+                                <label for="eventDate">Tarih</label>
+                                <input type="date" id="eventDate">
+                            </div>
+                            <div class="panel-field">
+                                <label for="eventTime">Saat</label>
+                                <input type="time" id="eventTime">
+                            </div>
+                            <div class="panel-field panel-form-full">
+                                <label>Etkinlik Görseli</label>
+                                <div class="panel-upload">
+                                    <div class="panel-upload-preview" id="imagePreview">
+                                        <span class="panel-upload-placeholder">Görsel seçilmedi</span>
+                                        <img id="imagePreviewImg" alt="" hidden>
+                                    </div>
+                                    <div class="panel-upload-actions">
+                                        <label class="panel-btn" for="eventImageFile">Bilgisayardan Yükle</label>
+                                        <input type="file" id="eventImageFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden onchange="previewEventImage(this)">
+                                        <button type="button" class="panel-btn" id="clearImageBtn" onclick="clearEventImage()" hidden>Temizle</button>
+                                    </div>
+                                    <p class="panel-upload-hint">JPEG, PNG, WebP veya GIF — en fazla 5 MB. Supabase <strong>etkinlik</strong> bucket'ına kaydedilir.</p>
+                                </div>
+                            </div>
+                            <div class="panel-form-full panel-ticket-block">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                                    <h3>Bilet Kategorileri</h3>
+                                    <button type="button" class="panel-btn" onclick="addTicketRow()">Ekle</button>
+                                </div>
+                                <div id="ticketRows">
+                                    <div class="panel-ticket-row">
+                                        <input type="text" placeholder="Kategori (VIP, Tribün...)" class="tt-name">
+                                        <input type="number" placeholder="Fiyat" class="tt-price" min="0">
+                                        <input type="number" placeholder="Kapasite" class="tt-capacity" min="0">
+                                        <span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="panel-form-actions">
+                                <button type="submit" class="panel-btn primary">Yayınla</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="panel-myEvents">
+                <div class="panel-card">
+                    <div class="panel-card-header"><h2>Etkinliklerim</h2></div>
+                    <div class="panel-card-body panel-table-wrap">
+                        <table class="panel-table">
+                            <thead>
+                                <tr>
+                                    <th>Etkinlik</th>
+                                    <th>Tarih</th>
+                                    <th>Kategori</th>
+                                    <th>Fiyat</th>
+                                    <th>Durum</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="myEventsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/state.js"></script>
+<script src="../js/icons.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/panel.js"></script>
+<script src="../js/locations.js"></script>
+<script src="../js/organizer.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const user = JSON.parse(localStorage.getItem('ebilet_user'));
+        if (!user || user.role !== 'organizer') {
+            window.location.href = 'index.html';
+            return;
+        }
+        initPanelUser(user, 'Etkinlik Yöneticisi');
+        loadIller();
+        loadOrganizerEvents();
+    });
+</script>
+</body>
+</html>

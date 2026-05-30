@@ -769,32 +769,32 @@
                     <div class="ep-quick-grid">
                         <a href="index.html" class="ep-quick-item"
                            onclick="filterByCategory('konser', this, event)">
-                            <div class="ep-quick-icon">🎵</div>
+                            <div class="ep-quick-icon"><i class="fi fi-rr-music-alt"></i></div>
                             <div class="ep-quick-label">Konserler</div>
                         </a>
                         <a href="index.html" class="ep-quick-item"
                            onclick="filterByCategory('futbol', this, event)">
-                            <div class="ep-quick-icon">⚽</div>
+                            <div class="ep-quick-icon"><i class="fi fi-rr-football"></i></div>
                             <div class="ep-quick-label">Futbol</div>
                         </a>
                         <a href="index.html" class="ep-quick-item"
                            onclick="filterByCategory('tiyatro', this, event)">
-                            <div class="ep-quick-icon">🎭</div>
+                            <div class="ep-quick-icon"><i class="fi fi-rr-theater-masks"></i></div>
                             <div class="ep-quick-label">Tiyatro</div>
                         </a>
                         <a href="index.html" class="ep-quick-item"
                            onclick="filterByCategory('festival', this, event)">
-                            <div class="ep-quick-icon">🎪</div>
+                            <div class="ep-quick-icon"><i class="fi fi-rr-star"></i></div>
                             <div class="ep-quick-label">Festival</div>
                         </a>
                         <a href="index.html" class="ep-quick-item"
                            onclick="filterByCategory('stand-up', this, event)">
-                            <div class="ep-quick-icon">🎤</div>
+                            <div class="ep-quick-icon"><i class="fi fi-rr-microphone"></i></div>
                             <div class="ep-quick-label">Stand-Up</div>
                         </a>
                         <a href="index.html" class="ep-quick-item"
                            onclick="filterByCategory('sinema', this, event)">
-                            <div class="ep-quick-icon">🎬</div>
+                            <div class="ep-quick-icon"><i class="fi fi-rr-film"></i></div>
                             <div class="ep-quick-label">Sinema</div>
                         </a>
                     </div>
@@ -814,12 +814,12 @@
                         <div class="ep-ticket-top">
                             <div class="ep-ticket-brand">
                                 <div class="ep-ticket-logo">
-                                    <div class="ep-ticket-logo-icon">🎫</div>
+                                    <div class="ep-ticket-logo-icon"><i class="fi fi-rr-ticket"></i></div>
                                     eBilet
                                 </div>
                                 <div class="ep-ticket-status">Geçersiz</div>
                             </div>
-                            <span class="ep-ticket-emoji">🔍</span>
+                            <span class="ep-ticket-emoji"><i class="fi fi-rr-search"></i></span>
                             <div class="ep-ticket-event-name">
                                 Sayfa Bulunamadı
                             </div>
@@ -870,15 +870,15 @@
 
                     <!-- Yüzen Etiketler -->
                     <div class="ep-floating-tag ep-ft-1">
-                        <span class="ft-icon">❌</span>
+                        <span class="ft-icon"><i class="fi fi-rr-cross"></i></span>
                         <span>Sayfa Bulunamadı</span>
                     </div>
                     <div class="ep-floating-tag ep-ft-2">
-                        <span class="ft-icon">🔍</span>
+                        <span class="ft-icon"><i class="fi fi-rr-search"></i></span>
                         <span>Aranıyor...</span>
                     </div>
                     <div class="ep-floating-tag ep-ft-3">
-                        <span class="ft-icon">⚠️</span>
+                        <span class="ft-icon"><i class="fi fi-rr-exclamation"></i></span>
                         <span>Hata: 404</span>
                     </div>
                 </div>
@@ -919,13 +919,16 @@
             const container = document.getElementById('epParticles');
             if (!container) return;
 
-            const emojis = ['🎫', '🎵', '⭐', '🎭', '⚽', '🎪', '🎤', '🎬'];
+            const iconClasses = [
+                'fi-rr-ticket', 'fi-rr-music-alt', 'fi-rr-star', 'fi-rr-theater-masks',
+                'fi-rr-football', 'fi-rr-star', 'fi-rr-microphone', 'fi-rr-film'
+            ];
             const count  = 14;
 
             for (let i = 0; i < count; i++) {
                 const el   = document.createElement('div');
                 el.className = 'ep-particle';
-                el.textContent = emojis[i % emojis.length];
+                el.innerHTML = `<i class="fi ${iconClasses[i % iconClasses.length]}"></i>`;
 
                 const left     = Math.random() * 100;
                 const duration = 12 + Math.random() * 16;

@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | eBilet</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+<div class="panel-shell">
+    <div class="panel-overlay" id="panelOverlay" onclick="closePanelSidebar()"></div>
+
+    <aside class="panel-sidebar" id="panelSidebar">
+        <div class="panel-brand">
+            <a href="index.html" class="logo">e<span>Bilet</span></a>
+            <div class="panel-role">Süper Admin</div>
+        </div>
+        <nav class="panel-nav">
+            <button class="panel-nav-item active" data-panel="dashboard" data-title="Genel Durum"
+                    onclick="showAdminPanel('dashboard', this)">Genel Durum</button>
+            <button class="panel-nav-item" data-panel="events" data-title="Etkinlikler"
+                    onclick="showAdminPanel('events', this)">Etkinlikler</button>
+            <button class="panel-nav-item" data-panel="users" data-title="Kullanıcılar"
+                    onclick="showAdminPanel('users', this)">Kullanıcılar</button>
+            <button class="panel-nav-item" data-panel="settings" data-title="Ayarlar"
+                    onclick="showAdminPanel('settings', this)">Ayarlar</button>
+            <a href="index.html" class="panel-nav-item">Siteye Dön</a>
+        </nav>
+        <div class="panel-footer">
+            <div class="panel-user" id="panelUserName">Admin</div>
+            <div class="panel-user-role" id="panelUserRole">Sistem Yöneticisi</div>
+            <button class="panel-logout" onclick="handleLogout()">Çıkış Yap</button>
+        </div>
+    </aside>
+
+    <div class="panel-main">
+        <header class="panel-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button class="panel-menu-btn" onclick="openPanelSidebar()"><i class="fi fi-rr-menu-burger"></i></button>
+                <h1 id="pageTitle">Genel Durum</h1>
+            </div>
+            <div class="panel-header-actions">
+                <button class="panel-btn" onclick="loadAdminData()">Yenile</button>
+            </div>
+        </header>
+
+        <div class="panel-content">
+
+            <section class="panel-section active" id="panel-dashboard">
+                <div class="panel-stats">
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="totalUsers">0</div>
+                        <div class="panel-stat-label">Toplam Üye</div>
+                    </div>
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="totalOrgs">0</div>
+                        <div class="panel-stat-label">Organizasyon</div>
+                    </div>
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="totalEvents">0</div>
+                        <div class="panel-stat-label">Etkinlik</div>
+                    </div>
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="totalRevenue">₺0</div>
+                        <div class="panel-stat-label">Tahmini Gelir</div>
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Son Etkinlikler</h2>
+                    </div>
+                    <div class="panel-card-body">
+                        <table class="panel-table">
+                            <thead>
+                                <tr>
+                                    <th>Etkinlik</th>
+                                    <th>Kategori</th>
+                                    <th>Tarih</th>
+                                    <th>Fiyat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentEventsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="panel-events">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Tüm Etkinlikler</h2>
+                        <div class="panel-search">
+                            <input type="text" id="eventSearch" placeholder="Ara..." oninput="filterEvents()">
+                        </div>
+                    </div>
+                    <div class="panel-card-body panel-table-wrap">
+                        <table class="panel-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Etkinlik</th>
+                                    <th>Kategori</th>
+                                    <th>Tarih</th>
+                                    <th>Fiyat</th>
+                                    <th>Düzenleyen</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminEventsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="panel-users">
+                <div class="panel-stats" style="margin-bottom:20px;">
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="userCountAll">0</div>
+                        <div class="panel-stat-label">Toplam</div>
+                    </div>
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="userCountOrg">0</div>
+                        <div class="panel-stat-label">Organizatör</div>
+                    </div>
+                    <div class="panel-stat">
+                        <div class="panel-stat-value" id="userCountRegular">0</div>
+                        <div class="panel-stat-label">Üye</div>
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Kullanıcı Listesi</h2>
+                        <div class="panel-search">
+                            <input type="text" id="userSearch" placeholder="Ara..." oninput="filterUsers()">
+                        </div>
+                    </div>
+                    <div class="panel-card-body" id="userList"></div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="panel-settings">
+                <div class="panel-card">
+                    <div class="panel-card-header"><h2>Sistem Ayarları</h2></div>
+                    <div class="panel-card-body">
+                        <div class="panel-setting">
+                            <div>
+                                <h4>Yeni Kayıtlar</h4>
+                                <p>Kullanıcı kaydına izin ver</p>
+                            </div>
+                            <div class="panel-toggle on" onclick="this.classList.toggle('on')"></div>
+                        </div>
+                        <div class="panel-setting">
+                            <div>
+                                <h4>Etkinlik Onayı</h4>
+                                <p>Organizatör etkinlikleri onay gerektirsin</p>
+                            </div>
+                            <div class="panel-toggle" onclick="this.classList.toggle('on')"></div>
+                        </div>
+                        <div class="panel-setting">
+                            <div>
+                                <h4>Bakım Modu</h4>
+                                <p>Siteyi geçici olarak kapat</p>
+                            </div>
+                            <div class="panel-toggle" onclick="this.classList.toggle('on')"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/state.js"></script>
+<script src="../js/icons.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/panel.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const user = JSON.parse(localStorage.getItem('ebilet_user'));
+        if (!user || user.role !== 'superadmin') {
+            window.location.href = 'index.html';
+            return;
+        }
+        initPanelUser(user, 'Sistem Yöneticisi');
+        loadAdminData();
+    });
+</script>
+</body>
+</html>

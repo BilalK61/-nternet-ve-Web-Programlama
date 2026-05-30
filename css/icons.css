@@ -1,0 +1,73 @@
+
+.fi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.ttype-icon .fi {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.fi-inline {
+    font-size: 0.9em;
+    margin-right: 4px;
+}
+
+.fi-icon-lg {
+    font-size: 2.5rem;
+}
+
+.fi-icon-xl {
+    font-size: 3rem;
+}
+
+.fav-btn .fi-icon,
+.fav-btn-h .fi-icon {
+    font-size: 15px;
+}
+
+.fav-btn:not(.liked) .fi-rr-heart {
+    color: var(--text-3);
+}
+
+.fav-btn.liked .fi-sr-heart,
+.fav-btn-h.liked .fi-sr-heart {
+    color: #fff;
+}
+
+.fav-btn:hover .fi-rr-heart,
+.fav-btn-h:hover .fi-rr-heart {
+    color: #fff;
+}
+
+.fav-btn-h.liked .fi-sr-heart {
+    color: var(--accent);
+}
+
+.hsc-icon .fi,
+.csh-icon .fi,
+.ces-icon .fi,
+.how-step-icon .fi,
+.pr-qa-icon .fi,
+.cat-chip-icon .fi,
+.ci-icon .fi,
+.oi-icon .fi,
+.oh-icon .fi,
+.ed-info-icon .fi {
+    line-height: 1;
+}
+
+.hsc-icon .fi { font-size: 26px; }
+.ces-icon .fi,
+.pr-qa-icon .fi { font-size: 2rem; }
+.csh-icon .fi { font-size: 22px; }
+.how-step-icon .fi { font-size: 36px; }
+.cat-chip-icon .fi { font-size: 16px; }
+
+.ci-remove .fi {
+    font-size: 12px;
+}

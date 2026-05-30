@@ -6,80 +6,9 @@
     <title>eBilet - Güvenli Ödeme</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
-<body class="checkout-page">
+<body class="checkout-page" data-header="checkout">
 
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="index.html" class="logo">
-
-                e<span class="logo-accent">Bilet</span>
-            </a>
-
-            <div class="header-search" id="headerSearch">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <input type="text" id="searchInput"
-                       placeholder="Etkinlik veya sanatçı ara...">
-                <select id="searchCategory">
-                    <option value="all">Tümü</option>
-                    <option value="futbol">⚽ Futbol</option>
-                    <option value="konser">🎵 Konser</option>
-                    <option value="tiyatro">🎭 Tiyatro</option>
-                    <option value="sinema">🎬 Sinema</option>
-                    <option value="stand-up">🎤 Stand-Up</option>
-                </select>
-                <button class="search-btn" onclick="searchEvents()">Ara</button>
-            </div>
-
-            <div class="header-actions">
-                <button class="header-icon-btn" id="mobileSearchToggle"
-                        onclick="toggleMobileSearch()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                </button>
-                <button class="header-icon-btn cart-icon-btn" id="cartBtn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2">
-                        <circle cx="9" cy="21" r="1"/>
-                        <circle cx="20" cy="21" r="1"/>
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0
-                                 0 0 2-1.61L23 6H6"/>
-                    </svg>
-                    <span class="cart-badge" id="cartCount">0</span>
-                </button>
-                <a href="index.html" class="btn-header-login">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2.5">
-                        <polyline points="15 18 9 12 15 6"/>
-                    </svg>
-                    Alışverişe Dön
-                </a>
-                <a href="profil.html" class="btn-header-register">Profilim</a>
-            </div>
-        </div>
-
-        <div class="mobile-search-bar" id="mobileSearchBar">
-            <div class="container">
-                <div class="mobile-search-inner">
-                    <input type="text" id="mobileSearchInput"
-                           placeholder="Etkinlik ara...">
-                    <button onclick="searchEvents()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"/>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
+    <div id="header-root"></div>
 
     <div class="checkout-hero">
         <div class="checkout-hero-bg"></div>
@@ -96,7 +25,7 @@
 
             <div class="co-hero-content">
                 <div class="co-hero-left">
-                    <div class="co-hero-icon">💳</div>
+                    <div class="co-hero-icon"><i class="fi fi-rr-credit-card"></i></div>
                     <div>
                         <h1>Güvenli Ödeme</h1>
                         <p>256-bit SSL şifreleme ile korumalı ödeme</p>
@@ -186,7 +115,10 @@
             <div class="checkout-layout">
 
                 <div class="checkout-form-col">
+                    <div class="co-steps-viewport">
+                        <div class="co-steps-track" id="stepsTrack">
 
+                    <div class="co-step-slide">
                     <div class="co-panel" id="stepPanel1">
                         <div class="co-panel-header">
                             <div class="co-panel-icon">
@@ -202,6 +134,8 @@
                             </div>
                         </div>
                         <div class="co-panel-body">
+                            <form id="personalForm" autocomplete="on"
+                                  onsubmit="event.preventDefault(); goToStep(2);">
                             <div class="co-form-row">
                                 <div class="co-form-group">
                                     <label>Ad <span class="req">*</span></label>
@@ -282,17 +216,20 @@
                                 3. şahıslarla paylaşılmaz.
                             </div>
 
-                            <button class="co-btn-primary" onclick="goToStep(2)">
+                            <button type="submit" class="co-btn-primary">
                                 Devam Et — Ödeme
                                 <svg width="16" height="16" viewBox="0 0 24 24"
                                      fill="none" stroke="currentColor" stroke-width="2.5">
                                     <polyline points="9 18 15 12 9 6"/>
                                 </svg>
                             </button>
+                            </form>
                         </div>
                     </div>
+                    </div>
 
-                    <div class="co-panel" id="stepPanel2" style="display:none;">
+                    <div class="co-step-slide">
+                    <div class="co-panel" id="stepPanel2">
                         <div class="co-panel-header">
                             <div class="co-panel-icon">
                                 <svg width="18" height="18" viewBox="0 0 24 24"
@@ -315,7 +252,7 @@
                                     <div class="cpm-radio">
                                         <div class="cpm-radio-dot"></div>
                                     </div>
-                                    <div class="cpm-icon">💳</div>
+                                    <div class="cpm-icon"><i class="fi fi-rr-credit-card"></i></div>
                                     <div class="cpm-info">
                                         <strong>Kredi / Banka Kartı</strong>
                                         <span>Visa, Mastercard, Troy</span>
@@ -331,7 +268,7 @@
                                     <div class="cpm-radio">
                                         <div class="cpm-radio-dot"></div>
                                     </div>
-                                    <div class="cpm-icon">🏦</div>
+                                    <div class="cpm-icon"><i class="fi fi-rr-bank"></i></div>
                                     <div class="cpm-info">
                                         <strong>Havale / EFT</strong>
                                         <span>Banka havalesi ile öde</span>
@@ -342,7 +279,7 @@
                                     <div class="cpm-radio">
                                         <div class="cpm-radio-dot"></div>
                                     </div>
-                                    <div class="cpm-icon">📱</div>
+                                    <div class="cpm-icon"><i class="fi fi-rr-smartphone"></i></div>
                                     <div class="cpm-info">
                                         <strong>Mobil Ödeme</strong>
                                         <span>Operatör faturana yansıt</span>
@@ -351,6 +288,8 @@
                             </div>
 
                             <div id="cardPayment">
+                                <form id="cardForm" autocomplete="on"
+                                      onsubmit="event.preventDefault(); goToStep(3);">
                                 
                                 <div class="co-card-preview">
                                     <div class="co-credit-card" id="creditCard">
@@ -412,6 +351,7 @@
                                         </svg>
                                         <input type="text" id="cardName"
                                                placeholder="AD SOYAD"
+                                               autocomplete="cc-name"
                                                oninput="updateCardPreview()">
                                     </div>
                                 </div>
@@ -429,6 +369,8 @@
                                         <input type="text" id="cardNumber"
                                                placeholder="•••• •••• •••• ••••"
                                                maxlength="19"
+                                               autocomplete="cc-number"
+                                               inputmode="numeric"
                                                oninput="formatCardNumber(this);
                                                         updateCardPreview()">
                                     </div>
@@ -450,6 +392,8 @@
                                             </svg>
                                             <input type="text" id="cardExpiry"
                                                    placeholder="MM/YY" maxlength="5"
+                                                   autocomplete="cc-exp"
+                                                   inputmode="numeric"
                                                    oninput="formatExpiry(this);
                                                             updateCardPreview()">
                                         </div>
@@ -479,7 +423,9 @@
                                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                             </svg>
                                             <input type="password" id="cardCVV"
-                                                   placeholder="•••" maxlength="3">
+                                                   placeholder="•••" maxlength="3"
+                                                   autocomplete="cc-csc"
+                                                   inputmode="numeric">
                                         </div>
                                     </div>
                                 </div>
@@ -520,12 +466,13 @@
                                         </div>
                                     </div>
                                 </div>
+                                </form>
                             </div>
 
                             <div id="transferForm" style="display:none;">
                                 <div class="co-transfer-block">
                                     <div class="co-transfer-header">
-                                        <div class="co-transfer-icon">🏦</div>
+                                        <div class="co-transfer-icon"><i class="fi fi-rr-bank"></i></div>
                                         <div>
                                             <h3>Havale / EFT Bilgileri</h3>
                                             <p>Aşağıdaki hesaba havale yapabilirsiniz</p>
@@ -584,15 +531,15 @@
                                         <label>Operatör Seçin</label>
                                         <div class="co-operator-grid">
                                             <div class="co-operator selected">
-                                                <span>📡</span> Turkcell
+                                                <span><i class="fi fi-rr-signal"></i></span> Turkcell
                                             </div>
                                             <div class="co-operator"
                                                  onclick="selectOperator(this)">
-                                                <span>📡</span> Vodafone
+                                                <span><i class="fi fi-rr-signal"></i></span> Vodafone
                                             </div>
                                             <div class="co-operator"
                                                  onclick="selectOperator(this)">
-                                                <span>📡</span> Türk Telekom
+                                                <span><i class="fi fi-rr-signal"></i></span> Türk Telekom
                                             </div>
                                         </div>
                                     </div>
@@ -634,7 +581,7 @@
                                     </svg>
                                     Geri
                                 </button>
-                                <button class="co-btn-primary co-btn-pay"
+                                <button type="button" class="co-btn-primary co-btn-pay"
                                         onclick="goToStep(3)">
                                     <svg width="16" height="16" viewBox="0 0 24 24"
                                          fill="none" stroke="currentColor"
@@ -648,45 +595,39 @@
                             </div>
                         </div>
                     </div>
+                    </div>
 
-                    <div class="co-panel co-success-panel" id="stepPanel3"
-                         style="display:none;">
-                        <div class="co-success-body">
+                    <div class="co-step-slide">
+                    <div class="co-panel co-success-panel" id="stepPanel3">
+                        <div class="co-success-body" id="successBody">
                             <div class="co-success-anim">
                                 <div class="co-success-ring"></div>
-                                <div class="co-success-check">✓</div>
+                                <div class="co-success-check"><i class="fi fi-rr-check"></i></div>
                             </div>
-                            <h2>Ödeme Başarılı!</h2>
+                            <h2>Ödeme Onaylandı!</h2>
                             <p class="co-success-sub">
-                                Biletiniz hazırlandı ve e-posta adresinize gönderildi.
+                                Biletleriniz hazır. Onay ve e-bilet bilgileri
+                                <strong id="confirmEmail">—</strong> adresine gönderildi.
                             </p>
                             <div class="co-order-badge">
                                 <span>Sipariş No</span>
                                 <strong id="orderNumber">EB-000000</strong>
                             </div>
 
-                            <div class="co-ticket-card">
-                                <div class="co-ticket-left">
-                                    <div class="co-ticket-emoji">🎫</div>
-                                    <div class="co-ticket-brand">eBilet</div>
-                                </div>
-                                <div class="co-ticket-perf"></div>
-                                <div class="co-ticket-right" id="ticketPreviewBody">
-                                    
-                                </div>
-                            </div>
+                            <div class="co-tickets-wrap" id="successTickets"></div>
 
-                            <div class="co-barcode">
-                                <div class="co-barcode-lines">
-                                    <span></span><span></span><span></span>
-                                    <span></span><span></span><span></span>
-                                    <span></span><span></span><span></span>
-                                    <span></span><span></span><span></span>
-                                    <span></span><span></span><span></span>
-                                    <span></span><span></span><span></span>
-                                    <span></span><span></span>
+                            <div class="co-qr-block">
+                                <div class="co-qr-card">
+                                    <div class="co-qr-grid" id="qrCodeMain"></div>
+                                    <div class="co-qr-meta">
+                                        <span class="co-qr-title">Giriş QR Kodu</span>
+                                        <span class="co-qr-hint">Kapıda okutun</span>
+                                    </div>
                                 </div>
-                                <div class="co-barcode-num">EB2025-000000</div>
+                                <div class="co-barcode">
+                                    <div class="co-barcode-lines" id="barcodeLines"></div>
+                                    <div class="co-barcode-num" id="coBarcodeNum">EB-000000</div>
+                                </div>
                             </div>
 
                             <div class="co-success-actions">
@@ -709,6 +650,10 @@
                                     Ana Sayfaya Dön
                                 </a>
                             </div>
+                        </div>
+                    </div>
+                    </div>
+
                         </div>
                     </div>
 
@@ -875,9 +820,9 @@
             <div class="container footer-bottom-inner">
                 <span>© 2025 eBilet. Tüm hakları saklıdır.</span>
                 <div class="footer-badges">
-                    <span class="f-badge">🔒 SSL Güvenli</span>
-                    <span class="f-badge">✅ Güvenilir Ödeme</span>
-                    <span class="f-badge">📱 Mobil Uyumlu</span>
+                    <span class="f-badge"><i class="fi fi-rr-lock fi-icon fi-inline"></i> SSL Güvenli</span>
+                    <span class="f-badge"><i class="fi fi-rr-check fi-icon fi-inline"></i> Güvenilir Ödeme</span>
+                    <span class="f-badge"><i class="fi fi-rr-smartphone fi-icon fi-inline"></i> Mobil Uyumlu</span>
                 </div>
             </div>
         </div>
@@ -887,7 +832,7 @@
     <div class="cart-sidebar" id="cartSidebar">
         <div class="cart-sidebar-header">
             <div class="csh-left">
-                <div class="csh-icon">🛒</div>
+                <div class="csh-icon"><i class="fi fi-rr-shopping-cart"></i></div>
                 <div>
                     <h2>Sepetim</h2>
                     <p id="cartItemCountSidebar">0 ürün</p>
@@ -903,7 +848,7 @@
         </div>
         <div class="cart-body" id="cartItems">
             <div class="cart-empty-state">
-                <div class="ces-icon">🎫</div>
+                <div class="ces-icon"><i class="fi fi-rr-ticket"></i></div>
                 <h3>Sepetiniz Boş</h3>
                 <p>Harika etkinlikleri keşfetmeye başlayın!</p>
             </div>
@@ -920,9 +865,14 @@
     </div>
 
     <div class="toast" id="toast"></div>
+    <script src="../js/state.js"></script>
+    <script src="../js/icons.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/header.js"></script>
+    <script src="../js/events.js"></script>
+    <script src="../js/cart.js"></script>
+    <script src="../js/checkout.js"></script>
     <script src="../js/script.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => { loadCheckout(); });
-    </script>
 </body>
 </html>
