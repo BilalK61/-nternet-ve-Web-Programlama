@@ -67,6 +67,11 @@ function addToCart() {
         unitPrice: unitPrice,
         totalPrice: unitPrice * ticketQty,
         date: formatDate(currentEvent.date),
+        eventDate: currentEvent.date,
+        venue: currentEvent.venue || '',
+        time: currentEvent.time || '',
+        day: currentEvent.day || '',
+        month: currentEvent.month || '',
         category: currentEvent.category,
     });
 

@@ -25,28 +25,28 @@
             <div class="ph-user-row">
                 <div class="ph-avatar" id="avatarCircle">AY</div>
                 <div class="ph-user-info">
-                    <div class="ph-user-badge"><i class="fi fi-rr-star fi-icon fi-inline"></i> Gold Üye</div>
+                    <div class="ph-user-badge" id="profileMemberBadge"><i class="fi fi-rr-star fi-icon fi-inline"></i> Standart Üye</div>
                     <h1 id="profileName">Ahmet Yılmaz</h1>
                     <p id="profileEmail">ahmet@email.com</p>
                 </div>
                 <div class="ph-quick-stats">
                     <div class="ph-qs-item">
-                        <span class="ph-qs-num" id="totalTickets">12</span>
+                        <span class="ph-qs-num" id="totalTickets">0</span>
                         <span class="ph-qs-label">Bilet</span>
                     </div>
                     <div class="ph-qs-divider"></div>
                     <div class="ph-qs-item">
-                        <span class="ph-qs-num" id="upcomingEvents">3</span>
+                        <span class="ph-qs-num" id="upcomingEvents">0</span>
                         <span class="ph-qs-label">Yaklaşan</span>
                     </div>
                     <div class="ph-qs-divider"></div>
                     <div class="ph-qs-item">
-                        <span class="ph-qs-num" id="totalFavs">5</span>
+                        <span class="ph-qs-num" id="totalFavs">0</span>
                         <span class="ph-qs-label">Favori</span>
                     </div>
                     <div class="ph-qs-divider"></div>
                     <div class="ph-qs-item">
-                        <span class="ph-qs-num" id="totalSpent">₺4.250</span>
+                        <span class="ph-qs-num" id="totalSpent">₺0</span>
                         <span class="ph-qs-label">Harcama</span>
                     </div>
                 </div>
@@ -212,20 +212,19 @@
                                 <div class="pr-membership-card">
                                     <div class="pr-mc-bg"></div>
                                     <div class="pr-mc-content">
-                                        <div class="pr-mc-level"><i class="fi fi-rr-star fi-icon fi-inline"></i> GOLD ÜYE</div>
+                                        <div class="pr-mc-level" id="mcLevel"><i class="fi fi-rr-star fi-icon fi-inline"></i> Standart Üye</div>
                                         <div class="pr-mc-name"
-                                             id="mcName">Ahmet Yılmaz</div>
-                                        <div class="pr-mc-since">
-                                            Üye olma tarihi: Ocak 2024
-                                        </div>
+                                             id="mcName">—</div>
+                                        <div class="pr-mc-since" id="mcSince">Üye olma: —</div>
+                                        <div class="pr-mc-role muted" id="mcRole" style="font-size:12px;margin-top:4px;"></div>
                                         <div class="pr-mc-progress-wrap">
                                             <div class="pr-mc-prog-label">
-                                                <span>Platinum'a</span>
-                                                <span>750 puan</span>
+                                                <span id="mcProgressTarget">Silver'a</span>
+                                                <span id="mcProgressPoints">100 puan</span>
                                             </div>
                                             <div class="pr-mc-progress">
-                                                <div class="pr-mc-prog-fill"
-                                                     style="width:65%"></div>
+                                                <div class="pr-mc-prog-fill" id="mcProgressFill"
+                                                     style="width:0%"></div>
                                             </div>
                                         </div>
                                     </div>
@@ -296,14 +295,14 @@
                                     <div class="co-form-group">
                                         <label>Ad</label>
                                         <div class="co-input-wrap">
-                                            <input type="text" value="Ahmet"
+                                            <input type="text" value=""
                                                    id="settingFirstName">
                                         </div>
                                     </div>
                                     <div class="co-form-group">
                                         <label>Soyad</label>
                                         <div class="co-input-wrap">
-                                            <input type="text" value="Yılmaz"
+                                            <input type="text" value=""
                                                    id="settingLastName">
                                         </div>
                                     </div>
@@ -321,7 +320,7 @@
                                                 <polyline points="22,6 12,13 2,6"/>
                                             </svg>
                                             <input type="email"
-                                                   value="ahmet@email.com"
+                                                   value=""
                                                    id="settingEmail">
                                         </div>
                                     </div>
@@ -343,7 +342,7 @@
                                                          2.81.7A2 2 0 0 1 22 16.92z"/>
                                             </svg>
                                             <input type="tel"
-                                                   value="0532 123 45 67"
+                                                   value=""
                                                    id="settingPhone">
                                         </div>
                                     </div>
@@ -361,7 +360,7 @@
                                                 <line x1="8" y1="2" x2="8" y2="6"/>
                                                 <line x1="3" y1="10" x2="21" y2="10"/>
                                             </svg>
-                                            <input type="date" value="1995-06-15"
+                                            <input type="date"
                                                    id="settingBirthdate">
                                         </div>
                                     </div>
@@ -376,11 +375,7 @@
                                                 <circle cx="12" cy="10" r="3"/>
                                             </svg>
                                             <select id="settingCity">
-                                                <option>İstanbul</option>
-                                                <option>Ankara</option>
-                                                <option>İzmir</option>
-                                                <option>Bursa</option>
-                                                <option>Antalya</option>
+                                                <option value="">Şehir seçin</option>
                                             </select>
                                         </div>
                                     </div>
@@ -738,9 +733,12 @@
     </div>
 
     <div class="toast" id="toast"></div>
+    <script src="../js/config.js"></script>
     <script src="../js/state.js"></script>
     <script src="../js/icons.js"></script>
     <script src="../js/utils.js"></script>
+    <script src="../js/orders.js"></script>
+    <script src="../js/locations.js"></script>
     <script src="../js/auth.js"></script>
     <script src="../js/header.js"></script>
     <script src="../js/events.js"></script>

@@ -8,13 +8,14 @@ let checkoutItems = [];
 
 function loadCheckout() {
     const savedCart = JSON.parse(localStorage.getItem('ebilet_cart') || '[]');
-    if (savedCart.length === 0) {
-        checkoutItems = [
-            { category: 'futbol', title: 'Galatasaray - Fenerbahçe', type: 'VIP', quantity: 2, unitPrice: 525, totalPrice: 1050, date: '15 Mart 2025' },
-            { category: 'konser', title: 'Tarkan - Harbiye Konseri', type: 'Standart', quantity: 1, unitPrice: 800, totalPrice: 800, date: '02 Nisan 2025' }
-        ];
-    } else {
-        checkoutItems = savedCart;
+    checkoutItems = savedCart;
+    if (checkoutItems.length === 0) {
+        const el = document.getElementById('orderItems');
+        if (el) {
+            el.innerHTML = '<p class="muted" style="padding:16px;text-align:center;">Sepetiniz boş. Önce etkinlik seçin.</p>';
+        }
+        updateStepperUI(1);
+        return;
     }
     renderOrderSummary(checkoutItems);
     updateStepperUI(1);
@@ -243,6 +244,11 @@ function renderSuccessTickets(orderNum) {
 
 function completePayment() {
     const orderNum = 'EB-' + Math.floor(100000 + Math.random() * 900000);
+    const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+
+    if (user && typeof saveUserOrder === 'function' && checkoutItems.length) {
+        saveUserOrder(user.id, orderNum, checkoutItems, checkoutTotal);
+    }
 
     const on = document.getElementById('orderNumber');
     if (on) on.textContent = orderNum;
@@ -253,6 +259,7 @@ function completePayment() {
 
     renderSuccessTickets(orderNum);
     localStorage.removeItem('ebilet_cart');
+    if (typeof updateCartUI === 'function') updateCartUI();
 }
 
 function updateStepperUI(step) {

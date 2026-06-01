@@ -13,6 +13,7 @@ const {
     mapBookingRequest,
     eventToDb,
     venueToDb,
+    userProfileToDb,
     normalizeVenueBlocks
 } = require('./lib/mappers');
 
@@ -88,6 +89,8 @@ app.post('/api/register', async (req, res) => {
 
         const { error } = await supabase.from('users').insert({
             full_name: fullName,
+            first_name: fullName,
+            last_name: '',
             email,
             phone,
             password,
@@ -100,6 +103,89 @@ app.post('/api/register', async (req, res) => {
         res.status(201).json({ message: 'Kayıt başarıyla oluşturuldu.' });
     } catch (err) {
         console.error('❌ Kayıt hatası:', err.message);
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.get('/api/users/:id', async (req, res) => {
+    try {
+        const id = parseInt(req.params.id, 10);
+        if (!Number.isFinite(id)) {
+            return res.status(400).json({ message: 'Geçersiz kullanıcı id.' });
+        }
+        const { data: user, error } = await supabase
+            .from('users')
+            .select('id, full_name, first_name, last_name, email, phone, role, birth_date, il_id, il_name, created_at')
+            .eq('id', id)
+            .maybeSingle();
+        if (error) throw error;
+        if (!user) return res.status(404).json({ message: 'Kullanıcı bulunamadı.' });
+        res.json(mapUser(user));
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.patch('/api/users/:id', async (req, res) => {
+    try {
+        const id = parseInt(req.params.id, 10);
+        if (!Number.isFinite(id)) {
+            return res.status(400).json({ message: 'Geçersiz kullanıcı id.' });
+        }
+
+        const { firstName, lastName, email, phone, birthDate, ilId } = req.body;
+        if (!firstName?.trim() || !lastName?.trim()) {
+            return res.status(400).json({ message: 'Ad ve soyad zorunludur.' });
+        }
+        if (!email?.trim()) {
+            return res.status(400).json({ message: 'E-posta zorunludur.' });
+        }
+
+        const payload = userProfileToDb(req.body);
+
+        if (payload.il_id) {
+            const { data: ilRow } = await supabase
+                .from('iller')
+                .select('name')
+                .eq('id', payload.il_id)
+                .maybeSingle();
+            payload.il_name = ilRow?.name || payload.il_name || null;
+        } else {
+            payload.il_name = null;
+        }
+
+        const { data: existing } = await supabase
+            .from('users')
+            .select('id, email')
+            .eq('email', payload.email)
+            .neq('id', id)
+            .maybeSingle();
+
+        if (existing) {
+            return res.status(400).json({ message: 'Bu e-posta adresi başka bir hesapta kayıtlı.' });
+        }
+
+        const updateFields = {
+            first_name: payload.first_name,
+            last_name: payload.last_name,
+            full_name: payload.full_name,
+            email: payload.email,
+            phone: payload.phone || null,
+            birth_date: payload.birth_date,
+            il_id: payload.il_id,
+            il_name: payload.il_name
+        };
+
+        const { data, error } = await supabase
+            .from('users')
+            .update(updateFields)
+            .eq('id', id)
+            .select('id, full_name, first_name, last_name, email, phone, role, birth_date, il_id, il_name, created_at')
+            .single();
+
+        if (error) throw error;
+        res.json({ message: 'Profil güncellendi.', user: mapUser(data) });
+    } catch (err) {
         res.status(500).json({ message: err.message });
     }
 });

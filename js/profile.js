@@ -1,46 +1,161 @@
 
-const sampleOrders = [
-    { id: 'EB-284731', title: 'Galatasaray - Fenerbahçe', type: 'VIP', quantity: 2, unitPrice: 525, totalPrice: 1050, date: '15 Mart 2025', time: '20:00', venue: 'Rams Park, İstanbul', category: 'futbol', status: 'upcoming' },
-    { id: 'EB-193845', title: 'Tarkan - Harbiye Konseri', type: 'Standart', quantity: 1, unitPrice: 800, totalPrice: 800, date: '02 Nisan 2025', time: '21:00', venue: 'Harbiye Açıkhava, İstanbul', category: 'konser', status: 'upcoming' },
-    { id: 'EB-057291', title: 'Cem Yılmaz - Diamond Elite', type: 'Premium Loca', quantity: 2, unitPrice: 1500, totalPrice: 3000, date: '10 Nisan 2025', time: '21:00', venue: 'Volkswagen Arena, İstanbul', category: 'stand-up', status: 'upcoming' },
-    { id: 'EB-849302', title: 'Beşiktaş - Trabzonspor', type: 'Standart', quantity: 3, unitPrice: 280, totalPrice: 840, date: '05 Şubat 2025', time: '19:00', venue: 'Tüpraş Stadyumu, İstanbul', category: 'futbol', status: 'completed' },
-    { id: 'EB-738194', title: 'Hamlet - Shakespeare', type: 'VIP', quantity: 2, unitPrice: 375, totalPrice: 750, date: '20 Ocak 2025', time: '20:30', venue: 'DasDas, İstanbul', category: 'tiyatro', status: 'completed' },
-    { id: 'EB-192837', title: 'MFÖ Konseri', type: 'Standart', quantity: 1, unitPrice: 450, totalPrice: 450, date: '15 Aralık 2024', time: '21:00', venue: 'Jolly Joker, Ankara', category: 'konser', status: 'cancelled' }
-];
+let profileUser = null;
+let profileTickets = [];
 
-function loadProfile() {
+async function refreshProfileUser(user) {
+    if (!user?.id) return user;
+    try {
+        const res = await fetch(`${API_BASE}/api/users/${user.id}`);
+        if (res.ok) {
+            const fresh = await res.json();
+            localStorage.setItem('ebilet_user', JSON.stringify(fresh));
+            return fresh;
+        }
+    } catch (err) {
+        console.warn('Profil yenileme:', err);
+    }
+    return user;
+}
+
+async function loadProfile() {
     const userJson = localStorage.getItem('ebilet_user');
     if (!userJson) {
-        window.location.href = 'index.html'; 
+        window.location.href = 'index.html';
         return;
     }
-    const user = JSON.parse(userJson);
 
+    profileUser = await refreshProfileUser(JSON.parse(userJson));
+    if (profileUser.role === 'superadmin') {
+        window.location.href = 'admin.html';
+        return;
+    }
+    if (profileUser.role === 'organizer') {
+        window.location.href = 'organizator.html';
+        return;
+    }
+
+    if (!events.length && typeof fetchEvents === 'function') {
+        await fetchEvents();
+    }
+
+    const orders = getOrdersForUser(profileUser.id);
+    const stats = computeOrderStats(orders);
+    profileTickets = stats.tickets;
+
+    renderProfileHeader(profileUser, stats);
+    renderMembership(profileUser, stats);
+    await initProfileSettings(profileUser);
+    renderRecentOrders();
+    renderMyTickets('all');
+    renderFavorites();
+}
+
+function splitFullName(fullName) {
+    const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return { first: '', last: '' };
+    if (parts.length === 1) return { first: parts[0], last: '' };
+    const last = parts.pop();
+    return { first: parts.join(' '), last };
+}
+
+function formatBirthDateForInput(birthDate) {
+    if (!birthDate) return '';
+    const d = new Date(birthDate);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toISOString().slice(0, 10);
+}
+
+async function initProfileSettings(user) {
+    await loadIller('settingCity');
+    populateProfileSettings(user);
+}
+
+function populateProfileSettings(user) {
+    const first = user.firstName || splitFullName(user.fullName).first;
+    const last = user.lastName || splitFullName(user.fullName).last;
+
+    const setFirstName = document.getElementById('settingFirstName');
+    const setLastName = document.getElementById('settingLastName');
+    const setEmail = document.getElementById('settingEmail');
+    const setPhone = document.getElementById('settingPhone');
+    const setBirth = document.getElementById('settingBirthdate');
+    const setCity = document.getElementById('settingCity');
+
+    if (setFirstName) setFirstName.value = first;
+    if (setLastName) setLastName.value = last;
+    if (setEmail) setEmail.value = user.email || '';
+    if (setPhone) setPhone.value = user.phone || '';
+    if (setBirth) setBirth.value = formatBirthDateForInput(user.birthDate);
+    if (setCity && user.ilId) setCity.value = String(user.ilId);
+}
+
+function renderProfileHeader(user, stats) {
     const pName = document.getElementById('profileName');
     const pEmail = document.getElementById('profileEmail');
     const pAvatar = document.getElementById('avatarCircle');
-    const mcName = document.getElementById('mcName');
+    const badge = document.getElementById('profileMemberBadge');
+    const tier = getMembershipTier({
+        totalSpent: stats.totalSpent,
+        ticketCount: stats.ticketCount,
+        role: user.role
+    });
 
     if (pName) pName.textContent = user.fullName;
     if (pEmail) pEmail.textContent = user.email;
-    if (mcName) mcName.textContent = user.fullName;
+    if (badge) badge.innerHTML = `<i class="fi fi-rr-star fi-icon fi-inline"></i> ${tier.label}`;
 
     if (pAvatar) {
         const initials = user.fullName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
         pAvatar.textContent = initials;
     }
 
-    const setFirstName = document.getElementById('settingFirstName');
-    const setEmail = document.getElementById('settingEmail');
-    const setPhone = document.getElementById('settingPhone');
-    
-    if (setFirstName) setFirstName.value = user.fullName;
-    if (setEmail) setEmail.value = user.email;
-    if (setPhone) setPhone.value = user.phone || '';
+    const totalTickets = document.getElementById('totalTickets');
+    const upcomingEvents = document.getElementById('upcomingEvents');
+    const totalFavs = document.getElementById('totalFavs');
+    const totalSpent = document.getElementById('totalSpent');
 
-    renderRecentOrders();
-    renderMyTickets('all');
-    renderFavorites();
+    const favCount = (JSON.parse(localStorage.getItem('ebilet_favs') || '[]')).length;
+    if (totalTickets) totalTickets.textContent = String(stats.ticketCount);
+    if (upcomingEvents) upcomingEvents.textContent = String(stats.upcomingEvents);
+    if (totalFavs) totalFavs.textContent = String(favCount);
+    if (totalSpent) totalSpent.textContent = formatPrice(stats.totalSpent);
+
+}
+
+function renderMembership(user, stats) {
+    const mcName = document.getElementById('mcName');
+    const mcLevel = document.getElementById('mcLevel');
+    const mcSince = document.getElementById('mcSince');
+    const mcRole = document.getElementById('mcRole');
+    const mcProgressTarget = document.getElementById('mcProgressTarget');
+    const mcProgressPoints = document.getElementById('mcProgressPoints');
+    const mcProgressFill = document.getElementById('mcProgressFill');
+
+    const tier = getMembershipTier({
+        totalSpent: stats.totalSpent,
+        ticketCount: stats.ticketCount,
+        role: user.role
+    });
+
+    if (mcName) mcName.textContent = user.fullName;
+    if (mcLevel) mcLevel.innerHTML = `<i class="fi fi-rr-star fi-icon fi-inline"></i> ${tier.label}`;
+    if (mcSince) {
+        mcSince.textContent = tier.sinceNote
+            || `Üye olma: ${formatMemberSince(user.createdAt)} • ${roleLabelTr(user.role)}`;
+    }
+    if (mcRole) mcRole.textContent = roleLabelTr(user.role);
+
+    if (mcProgressTarget) {
+        mcProgressTarget.textContent = tier.nextLabel || 'En üst seviye';
+    }
+    if (mcProgressPoints) {
+        mcProgressPoints.textContent = tier.nextLabel
+            ? `${tier.pointsLeft} puan kaldı`
+            : 'Tamamlandı';
+    }
+    if (mcProgressFill) {
+        mcProgressFill.style.width = `${tier.progress}%`;
+    }
 }
 
 function showProfileTab(tabName, btn) {
@@ -56,7 +171,7 @@ function showProfileTab(tabName, btn) {
         btn.classList.add('active');
     } else {
         const tabs = {
-            'dashboard': 0, 'tickets': 1, 'favorites': 2, 'settings': 3, 'security': 4
+            dashboard: 0, tickets: 1, favorites: 2, settings: 3, security: 4
         };
         const idx = tabs[tabName];
         const allPhTabs = document.querySelectorAll('.ph-tab');
@@ -66,13 +181,32 @@ function showProfileTab(tabName, btn) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function ticketDayMonth(o) {
+    if (o.day && o.month) {
+        return { day: o.day, month: o.month, year: '' };
+    }
+    const parts = (o.date || '').split(' ');
+    return {
+        day: parts[0] || '—',
+        month: parts[1] || '',
+        year: parts[2] || ''
+    };
+}
+
 function renderRecentOrders() {
     const el = document.getElementById('recentOrders');
     if (!el) return;
-    el.innerHTML = sampleOrders.slice(0, 4).map(o => `
+
+    const recent = profileTickets.slice(0, 4);
+    if (!recent.length) {
+        el.innerHTML = `<p class="muted" style="padding:12px 0;">Henüz siparişiniz yok. Etkinlik seçip ödeme yapın.</p>`;
+        return;
+    }
+
+    el.innerHTML = recent.map(o => `
         <div class="order-history-item">
             <div class="oh-icon">${catIcon(o.category)}</div>
-            <div class="oh-details"><h4>${o.title}</h4><p>${o.type} • ${o.quantity} Bilet • ${o.date}</p></div>
+            <div class="oh-details"><h4>${escapeHtml(o.title)}</h4><p>${escapeHtml(o.type)} • ${o.quantity} Bilet • ${escapeHtml(o.date)}</p></div>
             <div class="oh-right">
                 <div class="oh-price">${formatPrice(o.totalPrice)}</div>
                 <span class="oh-status ${o.status}">${orderStatusLabel(o.status)}</span>
@@ -84,18 +218,25 @@ function renderRecentOrders() {
 function renderMyTickets(filter) {
     const el = document.getElementById('myTickets');
     if (!el) return;
-    let filtered = filter === 'all' ? sampleOrders : sampleOrders.filter(o => o.status === filter);
-    if (filtered.length === 0) {
+
+    let filtered = filter === 'all'
+        ? profileTickets
+        : profileTickets.filter(o => o.status === filter);
+
+    if (!filtered.length) {
         el.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);"><div style="font-size:48px;margin-bottom:10px;">${appIcon('ticket', 'fi-icon fi-icon-lg')}</div><p>Bu kategoride bilet bulunamadı.</p></div>`;
         return;
     }
-    el.innerHTML = filtered.map(o => `
+
+    el.innerHTML = filtered.map(o => {
+        const { day, month, year } = ticketDayMonth(o);
+        return `
         <div class="my-ticket-card">
-            <div class="my-ticket-left"><div class="mtl-day">${o.date.split(' ')[0]}</div><div class="mtl-month">${o.date.split(' ')[1]}</div><div class="mtl-year">${o.date.split(' ')[2]}</div></div>
-            <div class="my-ticket-center"><h3>${catIcon(o.category, 'fi-icon fi-inline')} ${o.title}</h3><p class="mtc-meta">${appIcon('marker', 'fi-icon fi-inline')} ${o.venue}</p><p class="mtc-meta">${appIcon('clock', 'fi-icon fi-inline')} ${o.time} • ${o.type} • ${o.quantity} Bilet</p><span class="oh-status ${o.status}" style="margin-top:8px;">${orderStatusLabel(o.status)}</span></div>
-            <div class="my-ticket-right"><div class="mtr-price">${formatPrice(o.totalPrice)}</div><div class="mtr-type">${o.id}</div>${o.status === 'upcoming' ? '<button class="btn-small" onclick="showToast(\'Bilet detayları gösteriliyor...\',\'success\')">Bileti Göster</button>' : '<button class="btn-small outline" onclick="showToast(\'Bilet detayları gösteriliyor...\',\'success\')">Detay</button>'}</div>
-        </div>
-    `).join('');
+            <div class="my-ticket-left"><div class="mtl-day">${escapeHtml(day)}</div><div class="mtl-month">${escapeHtml(month)}</div><div class="mtl-year">${escapeHtml(year)}</div></div>
+            <div class="my-ticket-center"><h3>${catIcon(o.category, 'fi-icon fi-inline')} ${escapeHtml(o.title)}</h3><p class="mtc-meta">${appIcon('marker', 'fi-icon fi-inline')} ${escapeHtml(o.venue || '—')}</p><p class="mtc-meta">${appIcon('clock', 'fi-icon fi-inline')} ${escapeHtml(o.time || '—')} • ${escapeHtml(o.type)} • ${o.quantity} Bilet</p><span class="oh-status ${o.status}" style="margin-top:8px;">${orderStatusLabel(o.status)}</span></div>
+            <div class="my-ticket-right"><div class="mtr-price">${formatPrice(o.totalPrice)}</div><div class="mtr-type">${escapeHtml(o.orderId)}</div>${o.status === 'upcoming' ? '<button class="btn-small" onclick="showToast(\'Bilet detayları gösteriliyor...\',\'success\')">Bileti Göster</button>' : '<button class="btn-small outline" onclick="showToast(\'Bilet detayları gösteriliyor...\',\'success\')">Detay</button>'}</div>
+        </div>`;
+    }).join('');
 }
 
 function filterTickets(filter, btn) {
@@ -107,15 +248,69 @@ function filterTickets(filter, btn) {
 function renderFavorites() {
     const el = document.getElementById('favoritesGrid');
     if (!el) return;
-    const favEvents = events.slice(0, 4);
-    if (favEvents.length === 0) {
+
+    const favIds = JSON.parse(localStorage.getItem('ebilet_favs') || '[]');
+    const favEvents = events.filter(e => favIds.includes(e.id));
+
+    if (!favEvents.length) {
         el.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);grid-column:1/-1;"><div style="font-size:48px;margin-bottom:10px;">${favIcon(false, 'fi-icon fi-icon-lg')}</div><p>Henüz favori etkinliğiniz yok.</p></div>`;
         return;
     }
     el.innerHTML = favEvents.map(e => createVerticalCard(e)).join('');
 }
 
-function saveSettings() { showToast('Bilgileriniz başarıyla güncellendi!', 'success'); }
+async function saveSettings() {
+    if (!profileUser?.id) {
+        showToast('Oturum bulunamadı.', 'error');
+        return;
+    }
+
+    const firstName = document.getElementById('settingFirstName')?.value.trim();
+    const lastName = document.getElementById('settingLastName')?.value.trim();
+    const email = document.getElementById('settingEmail')?.value.trim();
+    const phone = document.getElementById('settingPhone')?.value.trim();
+    const birthDate = document.getElementById('settingBirthdate')?.value || null;
+    const citySelect = document.getElementById('settingCity');
+    const ilId = citySelect?.value ? parseInt(citySelect.value, 10) : null;
+
+    if (!firstName || !lastName) {
+        showToast('Ad ve soyad zorunludur.', 'error');
+        return;
+    }
+    if (!email) {
+        showToast('E-posta zorunludur.', 'error');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/api/users/${profileUser.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ firstName, lastName, email, phone, birthDate, ilId })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            showToast(data.message || 'Kayıt başarısız.', 'error');
+            return;
+        }
+
+        profileUser = data.user;
+        localStorage.setItem('ebilet_user', JSON.stringify(profileUser));
+
+        const orders = getOrdersForUser(profileUser.id);
+        const stats = computeOrderStats(orders);
+        renderProfileHeader(profileUser, stats);
+        renderMembership(profileUser, stats);
+        populateProfileSettings(profileUser);
+
+        if (typeof updateAuthUI === 'function') updateAuthUI();
+        showToast('Bilgileriniz başarıyla güncellendi!', 'success');
+    } catch (err) {
+        console.error(err);
+        showToast('Sunucuya bağlanılamadı.', 'error');
+    }
+}
 function changePassword() { showToast('Şifreniz başarıyla değiştirildi!', 'success'); }
 function deleteAccount() {
     if (confirm('Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
