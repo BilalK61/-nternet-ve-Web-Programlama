@@ -22,6 +22,8 @@
         <nav class="panel-nav">
             <button class="panel-nav-item active" data-panel="dashboard" data-title="Genel Durum"
                     onclick="showAdminPanel('dashboard', this)">Genel Durum</button>
+            <button class="panel-nav-item" data-panel="approvals" data-title="Onay Bekleyenler"
+                    onclick="showAdminPanel('approvals', this); loadPendingEvents()">Onay Bekleyenler</button>
             <button class="panel-nav-item" data-panel="events" data-title="Etkinlikler"
                     onclick="showAdminPanel('events', this)">Etkinlikler</button>
             <button class="panel-nav-item" data-panel="users" data-title="Kullanıcılar"
@@ -107,6 +109,7 @@
                                     <th>Tarih</th>
                                     <th>Fiyat</th>
                                     <th>Düzenleyen</th>
+                                    <th>Durum</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -116,7 +119,61 @@
                 </div>
             </section>
 
+            <section class="panel-section" id="panel-approvals">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Süper Admin Onayı Bekleyen Etkinlikler</h2>
+                        <button type="button" class="panel-btn" onclick="loadPendingEvents()">Yenile</button>
+                    </div>
+                    <div class="panel-card-body panel-table-wrap">
+                        <p class="panel-field-hint" style="padding:0 0 12px;">
+                            Kendi mekanında düzenlenen etkinlikler doğrudan buraya gelir. Başka organizatörün mekanında yapılacak etkinlikler önce mekan sahibi onayından geçer.
+                        </p>
+                        <table class="panel-table">
+                            <thead>
+                                <tr>
+                                    <th>Etkinlik</th>
+                                    <th>Mekan</th>
+                                    <th>Organizatör</th>
+                                    <th>Tarih</th>
+                                    <th>Not</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingEventsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <section class="panel-section" id="panel-users">
+                <div class="panel-card" style="margin-bottom:20px;">
+                    <div class="panel-card-header"><h2>Yeni Organizatör Ekle</h2></div>
+                    <div class="panel-card-body padded">
+                        <form class="panel-form" id="addOrganizerForm" onsubmit="createOrganizer(event)">
+                            <div class="panel-field">
+                                <label for="orgFullName">Ad Soyad / Kurum</label>
+                                <input type="text" id="orgFullName" placeholder="Örn: Trabzonspor" required>
+                            </div>
+                            <div class="panel-field">
+                                <label for="orgEmail">E-posta</label>
+                                <input type="email" id="orgEmail" required>
+                            </div>
+                            <div class="panel-field">
+                                <label for="orgPhone">Telefon</label>
+                                <input type="tel" id="orgPhone">
+                            </div>
+                            <div class="panel-field">
+                                <label for="orgPassword">Şifre</label>
+                                <input type="password" id="orgPassword" required minlength="6">
+                            </div>
+                            <div class="panel-form-actions">
+                                <button type="submit" class="panel-btn primary">Organizatör Oluştur</button>
+                            </div>
+                        </form>
+                        <p class="panel-field-hint">Organizatör hesapları yalnızca buradan oluşturulabilir; site kaydı normal üye olarak açılır.</p>
+                    </div>
+                </div>
                 <div class="panel-stats" style="margin-bottom:20px;">
                     <div class="panel-stat">
                         <div class="panel-stat-value" id="userCountAll">0</div>
@@ -156,9 +213,9 @@
                         <div class="panel-setting">
                             <div>
                                 <h4>Etkinlik Onayı</h4>
-                                <p>Organizatör etkinlikleri onay gerektirsin</p>
+                                <p>Mekan + süper admin onay akışı aktif</p>
                             </div>
-                            <div class="panel-toggle" onclick="this.classList.toggle('on')"></div>
+                            <div class="panel-toggle on" onclick="this.classList.toggle('on')"></div>
                         </div>
                         <div class="panel-setting">
                             <div>
@@ -177,11 +234,13 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="../js/config.js"></script>
 <script src="../js/state.js"></script>
 <script src="../js/icons.js"></script>
 <script src="../js/utils.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/panel.js"></script>
+<script src="../js/venues.js"></script>
 <script src="../js/admin.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {

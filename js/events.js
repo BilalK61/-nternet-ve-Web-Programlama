@@ -1,4 +1,22 @@
 
+const CATEGORY_LABELS = {
+    all: 'Tüm kategoriler',
+    konser: 'Konser',
+    futbol: 'Futbol',
+    tiyatro: 'Tiyatro',
+    sinema: 'Sinema',
+    'stand-up': 'Stand-Up',
+    festival: 'Festival'
+};
+
+function initCategoryChips() {
+    document.querySelectorAll('.cat-chip[data-category]').forEach(chip => {
+        chip.addEventListener('click', () => {
+            filterByCategory(chip.dataset.category, chip);
+        });
+    });
+}
+
 async function fetchEvents() {
     try {
         const response = await fetch('http://127.0.0.1:5000/api/events');
@@ -19,6 +37,20 @@ function getFilteredSorted() {
     let list = currentFilters.length === 0
         ? [...events]
         : events.filter(e => currentFilters.includes(e.category));
+
+    if (currentOrganizerFilter) {
+        list = list.filter(e => e.organizerId === currentOrganizerFilter);
+    }
+
+    if (currentSearchQuery) {
+        const q = currentSearchQuery.toLowerCase();
+        list = list.filter(e =>
+            (e.title && e.title.toLowerCase().includes(q)) ||
+            (e.venue && e.venue.toLowerCase().includes(q)) ||
+            (e.categoryLabel && e.categoryLabel.toLowerCase().includes(q)) ||
+            (e.ilName && e.ilName.toLowerCase().includes(q))
+        );
+    }
 
     switch (currentSort) {
         case 'price-low':  list.sort((a, b) => a.price - b.price); break;
@@ -46,7 +78,7 @@ function createScrollCard(event) {
                     <h3>${event.title}</h3>
                     <div class="scroll-card-meta">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        <span>${formatEventVenue(event)}</span>
+                        <span>${formatEventVenueName(event)}</span>
                     </div>
                     <div class="scroll-card-price">
                         <span>${formatPrice(event.price)}</span>
@@ -102,7 +134,7 @@ function createVerticalCard(event) {
                 <div class="ecv-category">${catIcon(event.category, 'fi-icon fi-inline')} ${event.categoryLabel}</div>
                 <h3>${event.title}</h3>
                 <div class="ecv-meta">
-                    ${eventMetaHtml(`${formatDate(event.date)} • ${event.time}`, formatEventVenue(event))}
+                    ${eventMetaHtml(`${formatDate(event.date)} • ${event.time}`, formatEventVenueName(event))}
                 </div>
                 <div class="ecv-footer">
                     <div class="ecv-price">
@@ -136,7 +168,7 @@ function createHorizontalCard(event, isFirst) {
                 <h3>${event.title}</h3>
                 <div class="ech-sub">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    ${formatEventVenue(event)}
+                    ${formatEventVenueName(event)}
                     <span style="color:#ddd;margin:0 3px">•</span>
                     ${catIcon(event.category, 'fi-icon fi-inline')} ${event.categoryLabel}
                 </div>
@@ -191,18 +223,17 @@ function loadMoreEvents() {
     renderEventList(getFilteredSorted());
 }
 
-function filterByCategory(category, btn, e) {
-    if (e) e.preventDefault();
+function clearSearchFilters() {
+    currentSearchQuery = '';
+    currentOrganizerFilter = null;
+}
 
+function filterByCategory(category, btn) {
+    clearSearchFilters();
     if (category === 'all') {
         currentFilters = [];
     } else {
-        const idx = currentFilters.indexOf(category);
-        if (idx > -1) {
-            currentFilters.splice(idx, 1);
-        } else {
-            currentFilters.push(category);
-        }
+        currentFilters = [category];
     }
 
     displayedCount = 8;
@@ -210,32 +241,33 @@ function filterByCategory(category, btn, e) {
     renderEventList(getFilteredSorted());
 
     const sec = document.getElementById('eventsSection');
-    if (sec && currentFilters.length > 0) {
+    if (sec && category !== 'all') {
         sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 }
 
+function updateActiveFilterLabel() {
+    const el = document.getElementById('activeFilterLabel');
+    if (!el) return;
+    if (currentFilters.length === 0) {
+        el.textContent = CATEGORY_LABELS.all;
+        return;
+    }
+    el.textContent = currentFilters
+        .map(c => CATEGORY_LABELS[c] || c)
+        .join(', ');
+}
+
 function updateFilterUI() {
-    const allButtons = document.querySelectorAll('.pill, .sidebar-link, .mobile-cat-btn, .nav-link, .cat-chip, .filter-btn');
-    
-    allButtons.forEach(el => {
-        const attr = el.getAttribute('onclick') || "";
-        
+    document.querySelectorAll('.cat-chip[data-category]').forEach(chip => {
+        const cat = chip.dataset.category;
         if (currentFilters.length === 0) {
-            if (attr.includes("'all'")) el.classList.add('active');
-            else el.classList.remove('active');
+            chip.classList.toggle('active', cat === 'all');
         } else {
-            if (attr.includes("'all'")) {
-                el.classList.remove('active');
-            } else {
-                let found = false;
-                currentFilters.forEach(f => {
-                    if (attr.includes(`'${f}'`)) found = true;
-                });
-                el.classList.toggle('active', found);
-            }
+            chip.classList.toggle('active', currentFilters.includes(cat));
         }
     });
+    updateActiveFilterLabel();
 }
 
 function filterEvents(category, btn) {
@@ -249,29 +281,29 @@ function sortEvents(value) {
 }
 
 function searchEvents() {
-    const desktopInput = document.getElementById('searchInput');
-    const mobileInput = document.getElementById('mobileSearchInput');
-    const query = (desktopInput?.value || mobileInput?.value || '').toLowerCase().trim();
-    const catSelect = document.getElementById('searchCategory');
-    const category = catSelect ? catSelect.value : 'all';
+    if (typeof hideSearchDropdown === 'function') hideSearchDropdown();
 
-    let filtered = [...events];
-    if (category !== 'all') {
-        filtered = filtered.filter(e => e.category === category);
+    const query = (typeof getActiveSearchQuery === 'function'
+        ? getActiveSearchQuery()
+        : (document.getElementById('searchInput')?.value
+            || document.getElementById('mobileSearchInput')?.value
+            || document.getElementById('heroSearchInput')?.value
+            || '')
+    ).trim();
+    const city = (document.getElementById('heroSearchCity')?.value || '').trim();
+    const category = currentFilters.length === 1 ? currentFilters[0] : '';
+
+    if (typeof goToSearchPage === 'function') {
+        goToSearchPage({ q: query, city, category });
     }
-    if (query) {
-        filtered = filtered.filter(e =>
-            e.title.toLowerCase().includes(query) ||
-            e.venue.toLowerCase().includes(query) ||
-            e.categoryLabel.toLowerCase().includes(query)
-        );
+}
+
+function applyOrganizerFilter(organizerId) {
+    if (typeof goToOrganizerProfile === 'function') {
+        goToOrganizerProfile(organizerId);
+    } else if (typeof getOrganizerProfileUrl === 'function') {
+        window.location.href = getOrganizerProfileUrl(organizerId);
     }
-
-    displayedCount = 20;
-    renderEventList(filtered);
-
-    const sec = document.getElementById('eventsSection');
-    if (sec) sec.scrollIntoView({ behavior: 'smooth' });
 }
 
 function toggleFav(id) {

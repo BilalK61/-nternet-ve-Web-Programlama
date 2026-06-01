@@ -150,6 +150,13 @@
     font-size: 14px;
     line-height: 1.7;
     color: var(--text-2);
+    white-space: pre-line;
+    margin: 0;
+}
+
+.ed-desc-empty {
+    color: var(--text-muted);
+    font-style: italic;
 }
 
 .ed-sidebar {

@@ -39,6 +39,14 @@ async function loadEventDetail() {
     }
 }
 
+function formatEventAbout(event) {
+    const text = (event.description || '').trim();
+    if (text) {
+        return typeof escapeHtml === 'function' ? escapeHtml(text) : text;
+    }
+    return '<span class="ed-desc-empty">Organizatör bu etkinlik için henüz açıklama eklemedi.</span>';
+}
+
 function renderEventDetail(event) {
     const venue = formatEventVenue(event);
     const tickets = getTicketOptions(event);
@@ -109,11 +117,7 @@ function renderEventDetail(event) {
 
                 <div class="ed-section">
                     <h2>Hakkında</h2>
-                    <p class="ed-desc">
-                        ${event.title}, ${formatDate(event.date)} tarihinde ${venue} konumunda gerçekleşecek.
-                        ${event.categoryLabel} kategorisindeki bu etkinlik için biletlerinizi hemen alın.
-                        Güvenli ödeme ve anında bilet teslimi eBilet güvencesiyle.
-                    </p>
+                    <p class="ed-desc">${formatEventAbout(event)}</p>
                 </div>
 
                 <div class="ed-section" id="similarSection" style="display:none;">

@@ -22,6 +22,10 @@
         <nav class="panel-nav">
             <button class="panel-nav-item active" data-panel="dashboard" data-title="Genel Bakış"
                     onclick="showOrganizerPanel('dashboard', this)">Genel Bakış</button>
+            <button class="panel-nav-item" data-panel="venues" data-title="Mekanlarım"
+                    onclick="showOrganizerPanel('venues', this)">Mekanlarım</button>
+            <button class="panel-nav-item" data-panel="venueRequests" data-title="Mekan Talepleri"
+                    onclick="openVenueRequestsPanel(this)">Mekan Talepleri</button>
             <button class="panel-nav-item" data-panel="addEvent" data-title="Yeni Etkinlik"
                     onclick="showOrganizerPanel('addEvent', this)">Yeni Etkinlik</button>
             <button class="panel-nav-item" data-panel="myEvents" data-title="Etkinliklerim"
@@ -92,6 +96,12 @@
                                 <label for="eventTitle">Etkinlik Başlığı</label>
                                 <input type="text" id="eventTitle" placeholder="Örn: Trabzonspor - Galatasaray" required>
                             </div>
+                            <div class="panel-field panel-form-full">
+                                <label for="eventDescription">Etkinlik Hakkında</label>
+                                <textarea id="eventDescription" rows="5" required
+                                          placeholder="Etkinliği tanıtın: program, önemli bilgiler, yaş sınırı vb."></textarea>
+                                <p class="panel-field-hint">Bu metin etkinlik detay sayfasında &quot;Hakkında&quot; bölümünde gösterilir.</p>
+                            </div>
                             <div class="panel-field">
                                 <label for="eventCategory">Kategori</label>
                                 <select id="eventCategory">
@@ -103,27 +113,12 @@
                                     <option value="festival">Festival</option>
                                 </select>
                             </div>
-                            <div class="panel-field">
-                                <label for="eventVenue">Mekan</label>
-                                <input type="text" id="eventVenue" placeholder="Örn: Papara Park">
-                            </div>
-                            <div class="panel-field">
-                                <label for="eventIl">İl</label>
-                                <select id="eventIl" required onchange="loadIlceler(this.value)">
-                                    <option value="">Yükleniyor...</option>
+                            <div class="panel-field panel-form-full">
+                                <label for="eventVenueSelect">Mekan</label>
+                                <select id="eventVenueSelect" required>
+                                    <option value="">Mekanlar yükleniyor...</option>
                                 </select>
-                            </div>
-                            <div class="panel-field">
-                                <label for="eventIlce">İlçe</label>
-                                <select id="eventIlce" required disabled onchange="loadMahallelerByIlce(this.value)">
-                                    <option value="">Önce il seçin</option>
-                                </select>
-                            </div>
-                            <div class="panel-field">
-                                <label for="eventMahalle">Mahalle</label>
-                                <select id="eventMahalle" required disabled>
-                                    <option value="">Önce ilçe seçin</option>
-                                </select>
+                                <p class="panel-field-hint">Başka organizatörün mekanında etkinlik için mekan sahibinin, ardından süper admin onayı gerekir.</p>
                             </div>
                             <div class="panel-field">
                                 <label for="eventDate">Tarih</label>
@@ -148,24 +143,112 @@
                                     <p class="panel-upload-hint">JPEG, PNG, WebP veya GIF — en fazla 5 MB. Supabase <strong>etkinlik</strong> bucket'ına kaydedilir.</p>
                                 </div>
                             </div>
-                            <div class="panel-form-full panel-ticket-block">
+                            <div class="panel-form-full panel-block-pricing" id="eventBlockPricingSection" hidden>
+                                <h3>Blok fiyatları</h3>
+                                <p class="panel-field-hint">Mekanın açık tribünleri için bilet ücreti (₺) girin. Kapalı bloklar listelenmez.</p>
+                                <div class="event-block-price-head">
+                                    <span>Blok</span>
+                                    <span>Koltuk</span>
+                                    <span>Ücret (₺)</span>
+                                </div>
+                                <div id="eventBlockPriceRows" class="event-block-price-rows"></div>
+                            </div>
+                            <div class="panel-form-full panel-ticket-block" id="eventTicketFallback" hidden>
                                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                                    <h3>Bilet Kategorileri</h3>
+                                    <h3>Bilet kategorileri</h3>
                                     <button type="button" class="panel-btn" onclick="addTicketRow()">Ekle</button>
                                 </div>
-                                <div id="ticketRows">
-                                    <div class="panel-ticket-row">
-                                        <input type="text" placeholder="Kategori (VIP, Tribün...)" class="tt-name">
-                                        <input type="number" placeholder="Fiyat" class="tt-price" min="0">
-                                        <input type="number" placeholder="Kapasite" class="tt-capacity" min="0">
-                                        <span></span>
-                                    </div>
-                                </div>
+                                <p class="panel-field-hint">Bu mekanda tanımlı blok yok; manuel kategori ekleyebilirsiniz.</p>
+                                <div id="ticketRows"></div>
                             </div>
                             <div class="panel-form-actions">
-                                <button type="submit" class="panel-btn primary">Yayınla</button>
+                                <button type="submit" class="panel-btn primary">Onaya Gönder</button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="panel-venues">
+                <div class="panel-card" style="margin-bottom:20px;">
+                    <div class="panel-card-header"><h2>Yeni Mekan Ekle</h2></div>
+                    <div class="panel-card-body padded">
+                        <form class="panel-form" id="addVenueForm" onsubmit="saveVenue(event)">
+                            <div class="panel-field panel-form-full">
+                                <label for="venueName">Mekan Adı</label>
+                                <input type="text" id="venueName" placeholder="Örn: Papara Park" required>
+                            </div>
+                            <div class="panel-field">
+                                <label for="venueIl">İl</label>
+                                <select id="venueIl" required onchange="loadIlceler(this.value, 'venueIlce', 'venueMahalle')">
+                                    <option value="">Yükleniyor...</option>
+                                </select>
+                            </div>
+                            <div class="panel-field">
+                                <label for="venueIlce">İlçe</label>
+                                <select id="venueIlce" required disabled onchange="loadMahallelerByIlce(this.value, 'venueMahalle')">
+                                    <option value="">Önce il seçin</option>
+                                </select>
+                            </div>
+                            <div class="panel-field">
+                                <label for="venueMahalle">Mahalle</label>
+                                <select id="venueMahalle" required disabled>
+                                    <option value="">Önce ilçe seçin</option>
+                                </select>
+                            </div>
+                            <div class="panel-field panel-form-full panel-block-section">
+                                <div class="panel-block-section-head">
+                                    <label>Bloklar</label>
+                                    <span class="venue-seat-total">Toplam: <strong id="venueSeatTotal">0</strong> koltuk</span>
+                                </div>
+                                <div id="venueBlockRows" class="venue-block-rows"></div>
+                                <button type="button" class="panel-btn" onclick="addVenueBlockRow()">Blok Ekle</button>
+                                <p class="panel-field-hint">Her blok için ad, koltuk sayısı ve açık/kapalı durumu girin.</p>
+                            </div>
+                            <div class="panel-form-actions">
+                                <button type="submit" class="panel-btn primary">Mekanı Kaydet</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <div class="panel-card-header"><h2>Mekanlarım</h2></div>
+                    <div class="panel-card-body panel-table-wrap">
+                        <table class="panel-table">
+                            <thead>
+                                <tr>
+                                    <th>Mekan</th>
+                                    <th>Konum</th>
+                                    <th>Koltuk</th>
+                                    <th>Bloklar (koltuk)</th>
+                                    <th>Eklenme</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myVenuesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="panel-venueRequests">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Gelen Mekan Kullanım Talepleri</h2>
+                    </div>
+                    <div class="panel-card-body panel-table-wrap">
+                        <p class="panel-field-hint" style="padding:0 0 12px;">Başka organizatörler sizin mekanınızda etkinlik düzenlemek istediğinde burada görünür.</p>
+                        <table class="panel-table">
+                            <thead>
+                                <tr>
+                                    <th>Etkinlik</th>
+                                    <th>Organizatör</th>
+                                    <th>Mekan</th>
+                                    <th>Durum</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="incomingRequestsTable"></tbody>
+                        </table>
                     </div>
                 </div>
             </section>
@@ -197,22 +280,28 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="../js/config.js"></script>
 <script src="../js/state.js"></script>
 <script src="../js/icons.js"></script>
 <script src="../js/utils.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/panel.js"></script>
 <script src="../js/locations.js"></script>
+<script src="../js/venues.js"></script>
 <script src="../js/organizer.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
         const user = JSON.parse(localStorage.getItem('ebilet_user'));
         if (!user || user.role !== 'organizer') {
             window.location.href = 'index.html';
             return;
         }
         initPanelUser(user, 'Etkinlik Yöneticisi');
-        loadIller();
+        await loadAllVenues();
+        fillVenueSelect();
+        loadIller('venueIl');
+        resetVenueBlockRows();
+        loadMyVenues(user.id);
         loadOrganizerEvents();
     });
 </script>

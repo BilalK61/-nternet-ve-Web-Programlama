@@ -58,12 +58,57 @@ function initHeaderEvents() {
         });
     }
 
-    document.getElementById('searchInput')?.addEventListener('keypress', e => {
-        if (e.key === 'Enter' && typeof searchEvents === 'function') searchEvents();
-    });
-    document.getElementById('mobileSearchInput')?.addEventListener('keypress', e => {
-        if (e.key === 'Enter' && typeof searchEvents === 'function') searchEvents();
-    });
+    const onSearchEnter = e => {
+        if (e.key === 'Enter' && typeof searchEvents === 'function') {
+            e.preventDefault();
+            searchEvents();
+        }
+    };
+    document.getElementById('searchInput')?.addEventListener('keydown', onSearchEnter);
+    document.getElementById('mobileSearchInput')?.addEventListener('keydown', onSearchEnter);
+    document.getElementById('heroSearchInput')?.addEventListener('keydown', onSearchEnter);
+
+    if (typeof initSearch === 'function') initSearch();
+    initHeaderScrollHide();
+}
+
+function initHeaderScrollHide() {
+    if (!document.body.classList.contains('page-home')) return;
+
+    const header = document.querySelector('.site-header');
+    if (!header) return;
+
+    let lastY = window.scrollY;
+    let ticking = false;
+    const threshold = 6;
+    const minScroll = 72;
+
+    const update = () => {
+        const y = window.scrollY;
+
+        if (y <= minScroll) {
+            header.classList.remove('header-hidden');
+            document.body.classList.remove('header-nav-hidden');
+            document.getElementById('mobileSearchBar')?.classList.remove('open');
+        } else if (y > lastY + threshold) {
+            header.classList.add('header-hidden');
+            document.body.classList.add('header-nav-hidden');
+            document.getElementById('mobileSearchBar')?.classList.remove('open');
+        } else if (y < lastY - threshold) {
+            header.classList.remove('header-hidden');
+            document.body.classList.remove('header-nav-hidden');
+        }
+
+        lastY = y;
+        ticking = false;
+    };
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            requestAnimationFrame(update);
+            ticking = true;
+        }
+    }, { passive: true });
 }
 
 async function loadSiteHeader() {

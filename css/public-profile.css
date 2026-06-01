@@ -1,0 +1,136 @@
+.public-profile-page .pp-main {
+    padding-bottom: 64px;
+}
+
+.pp-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.btn-follow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: var(--r-full);
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.btn-follow:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+.btn-follow.following {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+}
+
+.btn-follow.following:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.btn-follow i {
+    font-size: 16px;
+}
+
+.pp-link-events {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: var(--r-full);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.pp-link-events:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 107, 53, 0.4);
+    color: #fff;
+}
+
+.pp-content {
+    padding-top: 32px;
+}
+
+.pp-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.pp-section-head h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.pp-events-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.pp-error {
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--text-muted);
+}
+
+.pp-error i {
+    font-size: 40px;
+    display: block;
+    margin-bottom: 12px;
+    opacity: 0.4;
+}
+
+.pp-error h2 {
+    margin: 0 0 8px;
+    color: var(--text);
+}
+
+.pp-error .btn-back-home {
+    display: inline-flex;
+    margin-top: 16px;
+    padding: 10px 20px;
+    border-radius: var(--r-full);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ph-user-row.pp-user-row {
+    align-items: flex-start;
+}
+
+@media (max-width: 768px) {
+    .pp-hero-actions {
+        width: 100%;
+    }
+    .btn-follow,
+    .pp-link-events {
+        flex: 1;
+        justify-content: center;
+    }
+}

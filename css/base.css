@@ -45,6 +45,11 @@
     --r-full: 9999px;
 
     --header-h: 64px;
+    --page-gutter: 20px;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
@@ -54,6 +59,7 @@ body {
     color: var(--text);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
 }
 
 a { text-decoration: none; color: inherit; }
@@ -64,5 +70,6 @@ button { cursor: pointer; font-family: inherit; border: none; }
 .container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding-left: max(var(--page-gutter), env(safe-area-inset-left));
+    padding-right: max(var(--page-gutter), env(safe-area-inset-right));
 }

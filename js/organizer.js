@@ -75,28 +75,53 @@ async function saveEvent(e) {
     e.preventDefault();
     const user = JSON.parse(localStorage.getItem('ebilet_user'));
 
-    const ticketTypes = [];
-    document.querySelectorAll('.panel-ticket-row').forEach(row => {
-        const name = row.querySelector('.tt-name')?.value;
-        const price = parseInt(row.querySelector('.tt-price')?.value);
-        const capacity = parseInt(row.querySelector('.tt-capacity')?.value);
-        if (name && price) {
-            ticketTypes.push({ name, price, capacity: capacity || 0 });
+    const blockSection = document.getElementById('eventBlockPricingSection');
+    let ticketTypes = [];
+
+    if (blockSection && !blockSection.hidden) {
+        ticketTypes = typeof collectEventBlockPrices === 'function' ? collectEventBlockPrices() : [];
+        const openCount = document.querySelectorAll('#eventBlockPriceRows .panel-block-price-row').length;
+        if (ticketTypes.length !== openCount) {
+            showToast('Tüm açık bloklar için ücret girin', 'error');
+            return;
         }
-    });
+        if (!ticketTypes.length) {
+            showToast('Blok fiyatları eksik', 'error');
+            return;
+        }
+    } else {
+        document.querySelectorAll('.panel-ticket-row').forEach(row => {
+            const name = row.querySelector('.tt-name')?.value;
+            const price = parseInt(row.querySelector('.tt-price')?.value, 10);
+            const capacity = parseInt(row.querySelector('.tt-capacity')?.value, 10);
+            if (name && Number.isFinite(price) && price >= 0) {
+                ticketTypes.push({ name, price, capacity: capacity || 0 });
+            }
+        });
+        if (!ticketTypes.length) {
+            showToast('En az bir bilet kategorisi veya blok fiyatı girin', 'error');
+            return;
+        }
+    }
 
     const category = document.getElementById('eventCategory').value;
     const dateVal = document.getElementById('eventDate').value;
     const imageFile = document.getElementById('eventImageFile')?.files?.[0];
-    const location = getSelectedLocation();
 
     if (!imageFile) {
         showToast('Lütfen bir etkinlik görseli yükleyin.', 'error');
         return;
     }
 
-    if (!location.ilId || !location.ilceId || !location.mahalleId) {
-        showToast('Lütfen il, ilçe ve mahalle seçin.', 'error');
+    const venueId = parseInt(document.getElementById('eventVenueSelect')?.value, 10);
+    if (!venueId) {
+        showToast('Lütfen bir mekan seçin.', 'error');
+        return;
+    }
+
+    const description = document.getElementById('eventDescription')?.value.trim() || '';
+    if (description.length < 20) {
+        showToast('Etkinlik hakkında en az 20 karakter yazın', 'error');
         return;
     }
 
@@ -112,45 +137,40 @@ async function saveEvent(e) {
 
         const eventData = {
             title: document.getElementById('eventTitle').value,
+            description,
             category,
             categoryLabel: document.getElementById('eventCategory').selectedOptions[0].text,
             date: dateVal,
             day: dateVal ? dateVal.split('-')[2] : '',
             month: getMonthLabel(dateVal),
             time: document.getElementById('eventTime').value,
-            venue: document.getElementById('eventVenue').value,
-            ilId: location.ilId,
-            ilceId: location.ilceId,
-            mahalleId: location.mahalleId,
-            ilName: location.ilName,
-            ilceName: location.ilceName,
-            mahalleName: location.mahalleName,
             price: ticketTypes.length > 0 ? Math.min(...ticketTypes.map(t => t.price)) : 0,
             image: imageUrl,
             badge: 'Yeni',
             badgeClass: 'new',
-            icon: getCategoryIcon(category),
+            icon: typeof getEventEmojiIcon === 'function' ? getEventEmojiIcon(category) : '🎫',
             organizerId: user.id,
+            venueId,
             ticketTypes
         };
 
-        const response = await fetch('http://127.0.0.1:5000/api/events', {
+        const response = await fetch('http://127.0.0.1:5000/api/organizer/events', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(eventData)
         });
 
+        const result = await response.json().catch(() => ({}));
+
         if (response.ok) {
-            showToast('Etkinlik yayınlandı', 'success');
+            showToast(result.message || 'Etkinlik onaya gönderildi', 'success');
             document.getElementById('addEventForm').reset();
             clearEventImage();
-            resetLocationSelects();
-            loadIller();
+            if (typeof renderEventBlockPricing === 'function') renderEventBlockPricing(null);
             showOrganizerPanel('myEvents', document.querySelector('[data-panel="myEvents"]'));
             loadOrganizerEvents();
         } else {
-            const err = await response.text();
-            showToast(err || 'Kayıt başarısız', 'error');
+            showToast(result.message || 'Kayıt başarısız', 'error');
         }
     } catch (err) {
         showToast(err.message, 'error');
@@ -181,8 +201,9 @@ function renderEventsTable(events, tableId) {
             <td>${ev.categoryLabel}</td>
             <td>${formatPrice(ev.price)}</td>
             ${isMyEvents ? `
-                <td><span class="panel-tag active">Aktif</span></td>
-                <td><button class="panel-btn danger" onclick="deleteEvent(${ev.id})">Sil</button></td>
+                <td><span class="panel-tag ${eventStatusClass(ev.status)}">${eventStatusLabel(ev.status)}</span></td>
+                <td>${ev.status === 'published' ? '' : `<span class="muted" style="font-size:12px">${ev.statusNote || ''}</span><br>`}
+                <button class="panel-btn danger" onclick="deleteEvent(${ev.id})">Sil</button></td>
             ` : ''}
         </tr>
     `).join('');
@@ -200,7 +221,8 @@ async function loadOrganizerEvents() {
         }, 0);
         const estimatedRevenue = myEvents.reduce((sum, e) => sum + (e.price || 0) * 50, 0);
 
-        document.getElementById('statActive').textContent = myEvents.length;
+        document.getElementById('statActive').textContent =
+            myEvents.filter(e => e.status === 'published').length;
         document.getElementById('statTickets').textContent = totalCapacity || '—';
         document.getElementById('statRevenue').textContent = formatPrice(estimatedRevenue);
 

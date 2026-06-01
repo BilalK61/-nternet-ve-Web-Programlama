@@ -5,7 +5,8 @@
 INSERT INTO public.users (full_name, email, phone, password, role)
 VALUES
     ('Sistem Admin', 'admin@ebilet.com', '5550000001', 'admin123', 'superadmin'),
-    ('Demo Organizatör', 'organizer@ebilet.com', '5550000002', 'org123', 'organizer')
+    ('Demo Organizatör', 'organizer@ebilet.com', '5550000002', 'org123', 'organizer'),
+    ('Trabzonspor', 'trabzon@ebilet.com', '5550000003', 'org123', 'organizer')
 ON CONFLICT (email) DO NOTHING;
 
 -- Örnek etkinlikler (tablo boşsa ekle)
@@ -25,3 +26,27 @@ SELECT * FROM (VALUES
     ('Hasan Can Kaya Stand-Up', 'stand-up', 'Stand-Up', '2025-04-12', '12', 'Nis', '21:00', 'IF Performance Hall, İstanbul', 400, 'https://images.unsplash.com/photo-1527224857830-43a7acc85260?w=600&h=400&fit=crop', 'Tükeniyor', 'limited', '🎤')
 ) AS v(title, category, category_label, date, day, month, time, venue, price, image, badge, badge_class, icon)
 WHERE NOT EXISTS (SELECT 1 FROM public.events LIMIT 1);
+
+-- Trabzonspor organizatörünü ilgili maçlara bağla (organizatör filtresi için)
+UPDATE public.events e
+SET organizer_id = u.id
+FROM public.users u
+WHERE u.full_name = 'Trabzonspor'
+  AND u.role = 'organizer'
+  AND e.title ILIKE '%Trabzonspor%'
+  AND e.organizer_id IS NULL;
+
+-- Örnek mekan: Trabzonspor — Papara Park (organizatör oluşturulduysa)
+INSERT INTO public.venues (owner_id, name, il_name, ilce_name, mahalle_name, seat_count, block_count, open_blocks, closed_blocks, blocks)
+SELECT u.id, 'Papara Park', 'Trabzon', 'Ortahisar', 'Merkez', 41500, 5,
+    '["A","B","C","D"]'::jsonb, '["VIP Loca"]'::jsonb,
+    '[
+        {"name":"A","seats":12000,"status":"open"},
+        {"name":"B","seats":11000,"status":"open"},
+        {"name":"C","seats":10000,"status":"open"},
+        {"name":"D","seats":8000,"status":"open"},
+        {"name":"VIP Loca","seats":500,"status":"closed"}
+    ]'::jsonb
+FROM public.users u
+WHERE u.full_name = 'Trabzonspor' AND u.role = 'organizer'
+  AND NOT EXISTS (SELECT 1 FROM public.venues v WHERE v.name = 'Papara Park' AND v.owner_id = u.id);

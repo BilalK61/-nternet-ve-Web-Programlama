@@ -5,7 +5,38 @@ const multer = require('multer');
 require('dotenv').config();
 
 const supabase = require('./lib/supabase');
-const { mapEvent, mapUser, eventToDb } = require('./lib/mappers');
+const {
+    mapEvent,
+    mapUser,
+    mapPublicProfile,
+    mapVenue,
+    mapBookingRequest,
+    eventToDb,
+    venueToDb,
+    normalizeVenueBlocks
+} = require('./lib/mappers');
+
+async function attachTicketTypes(events) {
+    const eventIds = events.map(e => e.id);
+    let ticketsByEvent = {};
+    if (eventIds.length) {
+        const { data: ticketTypes, error: ttError } = await supabase
+            .from('ticket_types')
+            .select('*')
+            .in('event_id', eventIds);
+        if (ttError) throw ttError;
+        for (const tt of ticketTypes || []) {
+            if (!ticketsByEvent[tt.event_id]) ticketsByEvent[tt.event_id] = [];
+            ticketsByEvent[tt.event_id].push(tt);
+        }
+    }
+    return ticketsByEvent;
+}
+
+async function mapEventsWithTickets(rows, extraByEventId = {}) {
+    const ticketsByEvent = await attachTicketTypes(rows);
+    return rows.map(row => mapEvent(row, ticketsByEvent[row.id] || [], extraByEventId[row.id] || {}));
+}
 
 const EVENT_BUCKET = 'etkinlik';
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -59,7 +90,8 @@ app.post('/api/register', async (req, res) => {
             full_name: fullName,
             email,
             phone,
-            password
+            password,
+            role: 'user'
         });
 
         if (error) throw error;
@@ -103,14 +135,15 @@ app.get('/api/admin/events', async (req, res) => {
             const { data, error } = await supabase
                 .from('events')
                 .select('*')
-                .eq('organizer_id', organizerId);
+                .eq('organizer_id', organizerId)
+                .order('id', { ascending: false });
 
             if (error) throw error;
-            res.json(data.map(row => mapEvent(row)));
+            res.json(await mapEventsWithTickets(data || []));
         } else if (role === 'superadmin') {
-            const { data, error } = await supabase.from('events').select('*');
+            const { data, error } = await supabase.from('events').select('*').order('id', { ascending: false });
             if (error) throw error;
-            res.json(data.map(row => mapEvent(row)));
+            res.json(await mapEventsWithTickets(data || []));
         } else {
             res.status(403).json({ message: 'Yetkisiz erişim' });
         }
@@ -138,28 +171,610 @@ app.get('/api/admin/users', async (req, res) => {
     }
 });
 
+app.post('/api/admin/organizers', async (req, res) => {
+    try {
+        const { role } = req.query;
+        if (role !== 'superadmin') {
+            return res.status(403).json({ message: 'Yetkisiz erişim' });
+        }
+
+        const { fullName, email, phone, password } = req.body;
+        if (!fullName || !email || !password) {
+            return res.status(400).json({ message: 'Ad, e-posta ve şifre zorunludur' });
+        }
+
+        const { data: existing } = await supabase
+            .from('users')
+            .select('id')
+            .eq('email', email)
+            .maybeSingle();
+
+        if (existing) {
+            return res.status(400).json({ message: 'Bu e-posta zaten kayıtlı' });
+        }
+
+        const { data, error } = await supabase
+            .from('users')
+            .insert({
+                full_name: fullName,
+                email,
+                phone: phone || null,
+                password,
+                role: 'organizer'
+            })
+            .select('id, full_name, email, phone, role, created_at')
+            .single();
+
+        if (error) throw error;
+        res.status(201).json({ message: 'Organizatör oluşturuldu', user: mapUser(data) });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.get('/api/admin/pending-events', async (req, res) => {
+    try {
+        const { role } = req.query;
+        if (role !== 'superadmin') {
+            return res.status(403).json({ message: 'Yetkisiz erişim' });
+        }
+
+        const { data, error } = await supabase
+            .from('events')
+            .select('*')
+            .eq('status', 'pending_admin')
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        res.json(await mapEventsWithTickets(data || []));
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.post('/api/admin/events/:id/approve', async (req, res) => {
+    try {
+        const { role } = req.query;
+        if (role !== 'superadmin') {
+            return res.status(403).json({ message: 'Yetkisiz erişim' });
+        }
+
+        const { id } = req.params;
+        const { error } = await supabase
+            .from('events')
+            .update({ status: 'published', status_note: null })
+            .eq('id', id);
+
+        if (error) throw error;
+        res.json({ message: 'Etkinlik yayınlandı' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.post('/api/admin/events/:id/reject', async (req, res) => {
+    try {
+        const { role } = req.query;
+        if (role !== 'superadmin') {
+            return res.status(403).json({ message: 'Yetkisiz erişim' });
+        }
+
+        const { note } = req.body;
+        const { error } = await supabase
+            .from('events')
+            .update({ status: 'rejected', status_note: note || 'Admin tarafından reddedildi' })
+            .eq('id', id);
+
+        if (error) throw error;
+        res.json({ message: 'Etkinlik reddedildi' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.get('/api/venues', async (req, res) => {
+    try {
+        const { data: venues, error } = await supabase
+            .from('venues')
+            .select('*')
+            .order('name');
+
+        if (error) throw error;
+
+        const ownerIds = [...new Set((venues || []).map(v => v.owner_id))];
+        let ownersById = {};
+        if (ownerIds.length) {
+            const { data: owners } = await supabase
+                .from('users')
+                .select('id, full_name')
+                .in('id', ownerIds);
+            for (const o of owners || []) ownersById[o.id] = o.full_name;
+        }
+
+        res.json((venues || []).map(v => mapVenue(v, ownersById[v.owner_id] || '')));
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.get('/api/organizer/:organizerId/venues', async (req, res) => {
+    try {
+        const organizerId = Number(req.params.organizerId);
+        const { data, error } = await supabase
+            .from('venues')
+            .select('*')
+            .eq('owner_id', organizerId)
+            .order('name');
+
+        if (error) throw error;
+        res.json((data || []).map(v => mapVenue(v)));
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.post('/api/organizer/:organizerId/venues', async (req, res) => {
+    try {
+        const organizerId = Number(req.params.organizerId);
+        if (Number(req.body.ownerId) !== organizerId) {
+            return res.status(403).json({ message: 'Yetkisiz' });
+        }
+
+        const { data, error } = await supabase
+            .from('venues')
+            .insert(venueToDb({ ...req.body, ownerId: organizerId }))
+            .select('*')
+            .single();
+
+        if (error) throw error;
+        res.status(201).json(mapVenue(data));
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.get('/api/organizer/:organizerId/venue-requests', async (req, res) => {
+    try {
+        const organizerId = Number(req.params.organizerId);
+        const type = req.query.type || 'incoming';
+
+        let query = supabase
+            .from('venue_booking_requests')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (type === 'incoming') {
+            query = query.eq('owner_id', organizerId);
+        } else {
+            query = query.eq('requester_id', organizerId);
+        }
+
+        const { data: requests, error } = await query;
+        if (error) throw error;
+
+        const enriched = await Promise.all((requests || []).map(async (row) => {
+            const [{ data: ev }, { data: venue }, { data: requester }] = await Promise.all([
+                supabase.from('events').select('title, status').eq('id', row.event_id).maybeSingle(),
+                supabase.from('venues').select('name').eq('id', row.venue_id).maybeSingle(),
+                supabase.from('users').select('full_name').eq('id', row.requester_id).maybeSingle()
+            ]);
+            return mapBookingRequest(row, {
+                eventTitle: ev?.title || '',
+                venueName: venue?.name || '',
+                requesterName: requester?.full_name || '',
+                eventStatus: ev?.status || ''
+            });
+        }));
+
+        res.json(enriched);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.post('/api/organizer/:organizerId/venue-requests/:requestId/respond', async (req, res) => {
+    try {
+        const organizerId = Number(req.params.organizerId);
+        const requestId = Number(req.params.requestId);
+        const { action, note } = req.body;
+
+        const { data: request, error: reqErr } = await supabase
+            .from('venue_booking_requests')
+            .select('*')
+            .eq('id', requestId)
+            .maybeSingle();
+
+        if (reqErr) throw reqErr;
+        if (!request || request.owner_id !== organizerId) {
+            return res.status(404).json({ message: 'Talep bulunamadı' });
+        }
+        if (request.owner_status !== 'pending') {
+            return res.status(400).json({ message: 'Bu talep zaten yanıtlanmış' });
+        }
+
+        const approved = action === 'approve';
+        const ownerStatus = approved ? 'approved' : 'rejected';
+        const eventStatus = approved ? 'pending_admin' : 'rejected';
+        const statusNote = approved
+            ? 'Mekan sahibi onayladı — süper admin onayı bekleniyor'
+            : (note || 'Mekan sahibi tarafından reddedildi');
+
+        const { error: updReq } = await supabase
+            .from('venue_booking_requests')
+            .update({
+                owner_status: ownerStatus,
+                owner_note: note || null,
+                responded_at: new Date().toISOString()
+            })
+            .eq('id', requestId);
+
+        if (updReq) throw updReq;
+
+        const { error: updEv } = await supabase
+            .from('events')
+            .update({ status: eventStatus, status_note: statusNote })
+            .eq('id', request.event_id);
+
+        if (updEv) throw updEv;
+
+        res.json({
+            message: approved ? 'Talep onaylandı, süper admin onayına gönderildi' : 'Talep reddedildi',
+            ownerStatus
+        });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.post('/api/organizer/events', async (req, res) => {
+    try {
+        const { ticketTypes, organizerId, venueId, ...eventBody } = req.body;
+
+        if (!organizerId || !venueId) {
+            return res.status(400).json({ message: 'Organizatör ve mekan seçimi zorunludur' });
+        }
+
+        const description = String(eventBody.description || '').trim();
+        if (description.length < 20) {
+            return res.status(400).json({ message: 'Etkinlik hakkında en az 20 karakter olmalıdır' });
+        }
+        eventBody.description = description;
+
+        const { data: venue, error: venueErr } = await supabase
+            .from('venues')
+            .select('*')
+            .eq('id', venueId)
+            .maybeSingle();
+
+        if (venueErr) throw venueErr;
+        if (!venue) return res.status(404).json({ message: 'Mekan bulunamadı' });
+
+        const openBlocks = normalizeVenueBlocks(venue).filter(b => b.status === 'open');
+        if (openBlocks.length) {
+            if (!ticketTypes?.length) {
+                return res.status(400).json({ message: 'Açık bloklar için fiyat girilmelidir' });
+            }
+            for (const block of openBlocks) {
+                const row = ticketTypes.find(t => t.name === block.name);
+                if (!row || row.price == null || row.price < 0) {
+                    return res.status(400).json({
+                        message: `"${block.name}" bloğu için geçerli bir ücret girin`
+                    });
+                }
+                row.capacity = row.capacity || block.seats;
+            }
+        }
+
+        const isOwnVenue = venue.owner_id === Number(organizerId);
+        const status = isOwnVenue ? 'pending_admin' : 'pending_venue_owner';
+        const statusNote = isOwnVenue
+            ? 'Süper admin onayı bekleniyor'
+            : 'Mekan sahibinin onayı bekleniyor';
+
+        const payload = {
+            ...eventBody,
+            organizerId,
+            venueId,
+            venue: venue.name,
+            ilId: venue.il_id,
+            ilceId: venue.ilce_id,
+            mahalleId: venue.mahalle_id,
+            ilName: venue.il_name,
+            ilceName: venue.ilce_name,
+            mahalleName: venue.mahalle_name,
+            status,
+            statusNote
+        };
+
+        const { data: event, error: eventError } = await supabase
+            .from('events')
+            .insert(eventToDb(payload))
+            .select('id')
+            .single();
+
+        if (eventError) throw eventError;
+
+        const eventId = event.id;
+
+        if (ticketTypes?.length) {
+            const rows = ticketTypes.map(tt => ({
+                event_id: eventId,
+                name: tt.name,
+                price: tt.price,
+                capacity: tt.capacity
+            }));
+            const { error: ttError } = await supabase.from('ticket_types').insert(rows);
+            if (ttError) throw ttError;
+        }
+
+        if (!isOwnVenue) {
+            const { error: brErr } = await supabase.from('venue_booking_requests').insert({
+                event_id: eventId,
+                venue_id: venueId,
+                requester_id: organizerId,
+                owner_id: venue.owner_id,
+                owner_status: 'pending'
+            });
+            if (brErr) throw brErr;
+        }
+
+        res.status(201).json({
+            message: isOwnVenue
+                ? 'Etkinlik süper admin onayına gönderildi'
+                : 'Etkinlik mekan sahibinin onayına gönderildi',
+            eventId,
+            status
+        });
+    } catch (err) {
+        console.error('POST /api/organizer/events:', err.message);
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.get('/api/users/:id/profile', async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const viewerId = req.query.viewerId ? Number(req.query.viewerId) : null;
+
+        if (!id) {
+            return res.status(400).json({ message: 'Geçersiz profil kimliği' });
+        }
+
+        const { data: user, error } = await supabase
+            .from('users')
+            .select('id, full_name, role, created_at')
+            .eq('id', id)
+            .maybeSingle();
+
+        if (error) throw error;
+        if (!user || user.role !== 'organizer') {
+            return res.status(404).json({ message: 'Organizatör profili bulunamadı' });
+        }
+
+        const { count: eventCount, error: evErr } = await supabase
+            .from('events')
+            .select('*', { count: 'exact', head: true })
+            .eq('organizer_id', id)
+            .eq('status', 'published');
+        if (evErr) throw evErr;
+
+        let followerCount = 0;
+        let isFollowing = false;
+
+        const { count: fc, error: fErr } = await supabase
+            .from('user_follows')
+            .select('*', { count: 'exact', head: true })
+            .eq('following_id', id);
+
+        if (!fErr) followerCount = fc || 0;
+
+        if (viewerId && !fErr) {
+            const { data: row } = await supabase
+                .from('user_follows')
+                .select('follower_id')
+                .eq('follower_id', viewerId)
+                .eq('following_id', id)
+                .maybeSingle();
+            isFollowing = !!row;
+        }
+
+        res.json(mapPublicProfile(user, { eventCount: eventCount || 0, followerCount, isFollowing }));
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.get('/api/users/:id/events', async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        const { data: user, error: userErr } = await supabase
+            .from('users')
+            .select('id, role')
+            .eq('id', id)
+            .maybeSingle();
+
+        if (userErr) throw userErr;
+        if (!user || user.role !== 'organizer') {
+            return res.status(404).json({ message: 'Organizatör bulunamadı' });
+        }
+
+        const { data: events, error: eventsError } = await supabase
+            .from('events')
+            .select('*')
+            .eq('organizer_id', id)
+            .eq('status', 'published')
+            .order('date');
+
+        if (eventsError) throw eventsError;
+
+        const eventIds = (events || []).map(e => e.id);
+        let ticketsByEvent = {};
+        if (eventIds.length) {
+            const { data: ticketTypes, error: ttError } = await supabase
+                .from('ticket_types')
+                .select('*')
+                .in('event_id', eventIds);
+            if (ttError) throw ttError;
+            for (const tt of ticketTypes || []) {
+                if (!ticketsByEvent[tt.event_id]) ticketsByEvent[tt.event_id] = [];
+                ticketsByEvent[tt.event_id].push(tt);
+            }
+        }
+
+        res.json((events || []).map(row => mapEvent(row, ticketsByEvent[row.id] || [])));
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.post('/api/users/:id/follow', async (req, res) => {
+    try {
+        const followingId = Number(req.params.id);
+        const { userId } = req.body;
+
+        if (!followingId || !userId) {
+            return res.status(400).json({ message: 'userId gerekli' });
+        }
+
+        const { data: target, error: targetErr } = await supabase
+            .from('users')
+            .select('id, role')
+            .eq('id', followingId)
+            .maybeSingle();
+
+        if (targetErr) throw targetErr;
+        if (!target || target.role !== 'organizer') {
+            return res.status(404).json({ message: 'Organizatör bulunamadı' });
+        }
+
+        const { error } = await supabase.from('user_follows').insert({
+            follower_id: userId,
+            following_id: followingId
+        });
+
+        if (error) {
+            if (error.code === '23505') {
+                return res.json({ message: 'Zaten takip ediyorsunuz', isFollowing: true });
+            }
+            throw error;
+        }
+
+        res.status(201).json({ message: 'Takip edildi', isFollowing: true });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.delete('/api/users/:id/follow', async (req, res) => {
+    try {
+        const followingId = Number(req.params.id);
+        const { userId } = req.body;
+
+        if (!followingId || !userId) {
+            return res.status(400).json({ message: 'userId gerekli' });
+        }
+
+        const { error } = await supabase
+            .from('user_follows')
+            .delete()
+            .eq('follower_id', userId)
+            .eq('following_id', followingId);
+
+        if (error) throw error;
+
+        res.json({ message: 'Takip bırakıldı', isFollowing: false });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+app.get('/api/search', async (req, res) => {
+    try {
+        const q = String(req.query.q || '').trim();
+        if (!q) {
+            return res.json({ events: [], organizers: [] });
+        }
+
+        const pattern = `%${q.replace(/%/g, '\\%').replace(/_/g, '\\_')}%`;
+
+        const { data: organizers, error: orgError } = await supabase
+            .from('users')
+            .select('id, full_name, email, role')
+            .eq('role', 'organizer')
+            .ilike('full_name', pattern)
+            .order('full_name')
+            .limit(6);
+
+        if (orgError) throw orgError;
+
+        const organizerIds = (organizers || []).map(o => o.id);
+        const orParts = [
+            `title.ilike.${pattern}`,
+            `venue.ilike.${pattern}`,
+            `category_label.ilike.${pattern}`
+        ];
+        if (organizerIds.length) {
+            orParts.push(`organizer_id.in.(${organizerIds.join(',')})`);
+        }
+
+        const { data: events, error: eventsError } = await supabase
+            .from('events')
+            .select('*')
+            .eq('status', 'published')
+            .or(orParts.join(','))
+            .order('date')
+            .limit(10);
+
+        if (eventsError) throw eventsError;
+
+        const eventIds = (events || []).map(e => e.id);
+        let ticketsByEvent = {};
+        if (eventIds.length) {
+            const { data: ticketTypes, error: ttError } = await supabase
+                .from('ticket_types')
+                .select('*')
+                .in('event_id', eventIds);
+            if (ttError) throw ttError;
+            for (const tt of ticketTypes || []) {
+                if (!ticketsByEvent[tt.event_id]) ticketsByEvent[tt.event_id] = [];
+                ticketsByEvent[tt.event_id].push(tt);
+            }
+        }
+
+        const publicOrganizers = await Promise.all(
+            (organizers || []).map(async (row) => {
+                const { count } = await supabase
+                    .from('events')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('organizer_id', row.id);
+                return {
+                    id: row.id,
+                    fullName: row.full_name,
+                    eventCount: count || 0
+                };
+            })
+        );
+
+        res.json({
+            events: (events || []).map(row => mapEvent(row, ticketsByEvent[row.id] || [])),
+            organizers: publicOrganizers
+        });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
 app.get('/api/events', async (req, res) => {
     try {
         const { data: events, error: eventsError } = await supabase
             .from('events')
             .select('*')
+            .eq('status', 'published')
             .order('id');
 
         if (eventsError) throw eventsError;
-
-        const { data: ticketTypes, error: ttError } = await supabase
-            .from('ticket_types')
-            .select('*');
-
-        if (ttError) throw ttError;
-
-        const ticketsByEvent = {};
-        for (const tt of ticketTypes) {
-            if (!ticketsByEvent[tt.event_id]) ticketsByEvent[tt.event_id] = [];
-            ticketsByEvent[tt.event_id].push(tt);
-        }
-
-        res.json(events.map(row => mapEvent(row, ticketsByEvent[row.id] || [])));
+        res.json(await mapEventsWithTickets(events || []));
     } catch (err) {
         res.status(500).send(err.message);
     }
@@ -177,6 +792,9 @@ app.get('/api/events/:id', async (req, res) => {
 
         if (error) throw error;
         if (!event) return res.status(404).json({ message: 'Etkinlik bulunamadı' });
+        if (event.status && event.status !== 'published') {
+            return res.status(404).json({ message: 'Etkinlik bulunamadı' });
+        }
 
         const { data: ticketTypes, error: ttError } = await supabase
             .from('ticket_types')

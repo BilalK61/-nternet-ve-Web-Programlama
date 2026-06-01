@@ -1,6 +1,3 @@
-
-const API_BASE = 'http://127.0.0.1:5000';
-
 function fillSelect(select, items, placeholder, valueKey = 'id', labelKey = 'name') {
     if (!select) return;
     select.innerHTML = `<option value="">${placeholder}</option>`;
@@ -76,10 +73,10 @@ async function loadMahallelerByIlce(ilceId, mahalleSelectId = 'eventMahalle') {
     }
 }
 
-function getSelectedLocation() {
-    const ilSelect = document.getElementById('eventIl');
-    const ilceSelect = document.getElementById('eventIlce');
-    const mahalleSelect = document.getElementById('eventMahalle');
+function getSelectedLocation(ilId = 'eventIl', ilceId = 'eventIlce', mahalleId = 'eventMahalle') {
+    const ilSelect = document.getElementById(ilId);
+    const ilceSelect = document.getElementById(ilceId);
+    const mahalleSelect = document.getElementById(mahalleId);
 
     return {
         ilId: ilSelect?.value ? parseInt(ilSelect.value) : null,
@@ -91,13 +88,17 @@ function getSelectedLocation() {
     };
 }
 
-function resetLocationSelects() {
-    resetSelect(document.getElementById('eventIlce'), 'Önce il seçin');
-    resetSelect(document.getElementById('eventMahalle'), 'Önce ilçe seçin');
+function resetLocationSelects(ilId = 'eventIl', ilceId = 'eventIlce', mahalleId = 'eventMahalle') {
+    resetSelect(document.getElementById(ilceId), 'Önce il seçin');
+    resetSelect(document.getElementById(mahalleId), 'Önce ilçe seçin');
+}
+
+function formatEventVenueName(event) {
+    return (event?.venue || '').trim();
 }
 
 function formatEventVenue(event) {
-    const base = event.venue || '';
+    const base = formatEventVenueName(event);
     const loc = [event.mahalleName, event.ilceName, event.ilName].filter(n => n && !n.includes('seçin') && !n.includes('Önce'));
     if (!loc.length) return base;
     const locationStr = loc.join(', ');

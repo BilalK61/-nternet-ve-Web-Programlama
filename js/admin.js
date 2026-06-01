@@ -65,7 +65,7 @@ function renderEventsTable(events) {
     if (!table) return;
 
     if (!events.length) {
-        table.innerHTML = `<tr><td colspan="7" class="panel-empty">Etkinlik bulunamadı</td></tr>`;
+        table.innerHTML = `<tr><td colspan="8" class="panel-empty">Etkinlik bulunamadı</td></tr>`;
         return;
     }
 
@@ -77,6 +77,7 @@ function renderEventsTable(events) {
             <td class="muted">${ev.date ? formatDate(ev.date) : '—'}</td>
             <td>${formatPrice(ev.price)}</td>
             <td class="muted">${ev.organizerId ? '#' + ev.organizerId : 'Sistem'}</td>
+            <td><span class="panel-tag ${eventStatusClass(ev.status)}">${eventStatusLabel(ev.status)}</span></td>
             <td>
                 <button class="panel-btn danger" onclick="deleteEventAdmin(${ev.id})">Sil</button>
             </td>
@@ -125,6 +126,103 @@ function filterUsers() {
         )
         : allUsers;
     renderUsers(filtered);
+}
+
+let pendingEvents = [];
+
+async function loadPendingEvents() {
+    const table = document.getElementById('pendingEventsTable');
+    if (!table) return;
+
+    try {
+        const res = await fetch('http://127.0.0.1:5000/api/admin/pending-events?role=superadmin');
+        pendingEvents = res.ok ? await res.json() : [];
+
+        if (!pendingEvents.length) {
+            table.innerHTML = '<tr><td colspan="6" class="panel-empty">Onay bekleyen etkinlik yok</td></tr>';
+            return;
+        }
+
+        const orgNames = {};
+        allUsers.forEach(u => { orgNames[u.id] = u.fullName; });
+
+        table.innerHTML = pendingEvents.map(ev => `
+            <tr>
+                <td>${ev.title}</td>
+                <td>${ev.venue || '—'}</td>
+                <td>${orgNames[ev.organizerId] || '#' + ev.organizerId}</td>
+                <td class="muted">${ev.date ? formatDate(ev.date) : '—'}</td>
+                <td class="muted" style="max-width:180px;font-size:12px">${ev.statusNote || '—'}</td>
+                <td>
+                    <button class="panel-btn primary" onclick="approveEventAdmin(${ev.id})">Onayla</button>
+                    <button class="panel-btn danger" onclick="rejectEventAdmin(${ev.id})">Reddet</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error(err);
+        table.innerHTML = '<tr><td colspan="6" class="panel-empty">Yüklenemedi</td></tr>';
+    }
+}
+
+async function approveEventAdmin(id) {
+    if (!confirm('Bu etkinlik siteye yayınlansın mı?')) return;
+    try {
+        const res = await fetch(`http://127.0.0.1:5000/api/admin/events/${id}/approve?role=superadmin`, { method: 'POST' });
+        if (res.ok) {
+            showToast('Etkinlik yayınlandı', 'success');
+            loadPendingEvents();
+            loadAdminData();
+        } else {
+            showToast('Onay başarısız', 'error');
+        }
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function rejectEventAdmin(id) {
+    const note = prompt('Red nedeni (isteğe bağlı):') || '';
+    try {
+        const res = await fetch(`http://127.0.0.1:5000/api/admin/events/${id}/reject?role=superadmin`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ note })
+        });
+        if (res.ok) {
+            showToast('Etkinlik reddedildi', 'error');
+            loadPendingEvents();
+            loadAdminData();
+        }
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function createOrganizer(e) {
+    e.preventDefault();
+    const payload = {
+        fullName: document.getElementById('orgFullName').value.trim(),
+        email: document.getElementById('orgEmail').value.trim(),
+        phone: document.getElementById('orgPhone').value.trim(),
+        password: document.getElementById('orgPassword').value
+    };
+
+    try {
+        const res = await fetch('http://127.0.0.1:5000/api/admin/organizers?role=superadmin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+
+        showToast('Organizatör oluşturuldu', 'success');
+        document.getElementById('addOrganizerForm').reset();
+        loadAdminData();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
 }
 
 async function deleteEventAdmin(id) {

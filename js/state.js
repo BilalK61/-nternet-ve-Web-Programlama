@@ -9,3 +9,5 @@ let favoriteIds = JSON.parse(localStorage.getItem('ebilet_favs') || '[]');
 let displayedCount = 8; 
 let currentFilters = []; // Array for multiple filters
 let currentSort = 'date';
+let currentSearchQuery = '';
+let currentOrganizerFilter = null;

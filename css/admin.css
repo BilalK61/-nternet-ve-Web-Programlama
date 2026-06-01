@@ -318,6 +318,153 @@
 .panel-tag.superadmin { background: #fff7ed; color: var(--accent); }
 .panel-tag.organizer  { background: #eff6ff; color: var(--blue); }
 .panel-tag.user       { background: var(--bg-soft); color: var(--text-3); }
+.panel-tag.success    { background: rgba(16,185,129,0.12); color: var(--green); }
+.panel-tag.warning    { background: rgba(245,158,11,0.12); color: #b45309; }
+.panel-tag.info       { background: rgba(59,130,246,0.12); color: var(--blue); }
+.panel-tag.danger     { background: rgba(239,68,68,0.1); color: #dc2626; }
+
+.panel-field-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 6px 0 0;
+    line-height: 1.45;
+}
+
+.panel-block-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.panel-block-section-head label {
+    margin: 0;
+}
+
+.venue-seat-total {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.venue-seat-total strong {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.venue-block-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.panel-block-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 100px 36px;
+    gap: 8px;
+    align-items: center;
+}
+
+.panel-block-row input,
+.panel-block-row select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.venue-blocks-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 200px;
+}
+
+.venue-block-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+.venue-block-name {
+    font-weight: 600;
+    min-width: 2.5rem;
+}
+
+.venue-block-seats {
+    color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+    .panel-block-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    .panel-block-row .panel-ticket-remove {
+        grid-column: 2;
+        justify-self: end;
+    }
+}
+
+.event-block-price-head,
+.panel-block-price-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 120px;
+    gap: 10px;
+    align-items: center;
+}
+
+.event-block-price-head {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    padding: 0 4px;
+}
+
+.event-block-price-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.panel-block-price-row {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-block-price-row:last-child {
+    border-bottom: none;
+}
+
+.ebp-block-name {
+    font-weight: 600;
+}
+
+.ebp-seats {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.panel-block-price-row .ebp-price {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    font-size: 14px;
+    font-family: inherit;
+    width: 100%;
+}
+
+.panel-block-pricing h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+}
 
 /* User list (simple rows in card) */
 .panel-list-item {

@@ -8,6 +8,29 @@
     backdrop-filter: blur(20px);
 }
 
+/* Ana sayfa: kaydırınca navbar gizlenir */
+body.page-home {
+    padding-top: var(--header-h);
+}
+
+body.page-home .site-header {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+}
+
+body.page-home .site-header.header-hidden {
+    transform: translateY(-100%);
+    pointer-events: none;
+}
+
+body.page-home.header-nav-hidden .category-band {
+    top: 0;
+}
+
 .header-inner {
     display: flex;
     align-items: center;

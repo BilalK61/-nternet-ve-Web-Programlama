@@ -1,3 +1,11 @@
+function getCurrentUser() {
+    try {
+        const raw = localStorage.getItem('ebilet_user');
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
 
 function closeAuthModal() {
     document.getElementById('authModal').classList.remove('show');
@@ -40,7 +48,7 @@ async function handleLogin(e) {
             // Redirect based on role
             setTimeout(() => {
                 if (data.user.role === 'superadmin') window.location.href = 'admin.html';
-                else if (data.user.role === 'organizer') window.location.href = 'organizer.html';
+                else if (data.user.role === 'organizer') window.location.href = 'organizator.html';
             }, 1000);
         } else {
             showToast(data.message || 'Giriş başarısız', 'error');
@@ -84,7 +92,7 @@ async function handleRegister(e) {
 function getProfileUrl(user) {
     if (!user) return 'profil.html';
     if (user.role === 'superadmin') return 'admin.html';
-    if (user.role === 'organizer') return 'organizer.html';
+    if (user.role === 'organizer') return 'organizator.html';
     return 'profil.html';
 }
 

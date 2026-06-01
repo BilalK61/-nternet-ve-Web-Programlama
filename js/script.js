@@ -11,6 +11,7 @@ function initPage() {
     if (pageInitialized) return;
     pageInitialized = true;
     if (document.getElementById('eventList') && typeof fetchEvents === 'function') {
+        if (typeof initCategoryChips === 'function') initCategoryChips();
         fetchEvents();
     }
 
@@ -20,6 +21,14 @@ function initPage() {
 
     if (document.getElementById('orderItems') && typeof loadCheckout === 'function') {
         loadCheckout();
+    }
+
+    if (document.body.classList.contains('search-results-page') && typeof bootSearchResults === 'function') {
+        bootSearchResults();
+    }
+
+    if (document.body.classList.contains('public-profile-page') && typeof bootPublicProfile === 'function') {
+        bootPublicProfile();
     }
 
     if (document.body.classList.contains('event-detail-page') && typeof updateCartUI === 'function') {

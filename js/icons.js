@@ -8,6 +8,16 @@ const CATEGORY_ICON_CLASS = {
     festival: 'fi-rr-star'
 };
 
+/** Veritabanı events.icon (varchar) için kısa emoji */
+const CATEGORY_EVENT_EMOJI = {
+    futbol: '⚽',
+    konser: '🎵',
+    tiyatro: '🎭',
+    sinema: '🎬',
+    'stand-up': '🎤',
+    festival: '🎪'
+};
+
 const APP_ICONS = {
     calendar: 'fi-rr-calendar',
     marker: 'fi-rr-marker',
@@ -60,6 +70,10 @@ function getCategoryIconClass(category) {
 
 function getCategoryIcon(category) {
     return getCategoryIconClass(category);
+}
+
+function getEventEmojiIcon(category) {
+    return CATEGORY_EVENT_EMOJI[category] || '🎫';
 }
 
 function roleIcon(role, extraClass = 'fi-icon fi-inline') {

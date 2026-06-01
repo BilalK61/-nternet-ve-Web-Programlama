@@ -258,7 +258,10 @@
 .cat-chip-icon { font-size: 16px; }
 
 .main-layout { background: var(--bg); }
-.page-body { padding: 32px 0 60px; }
+.page-body {
+    padding-top: 32px;
+    padding-bottom: 60px;
+}
 
 .content-block {
     margin-bottom: 48px;
@@ -300,6 +303,12 @@
     font-weight: 800;
     color: var(--text);
     letter-spacing: -0.5px;
+}
+.block-sub {
+    font-size: 13px;
+    color: var(--text-3);
+    margin-top: 2px;
+    font-weight: 500;
 }
 
 .block-header-right { display: flex; align-items: center; gap: 8px; }

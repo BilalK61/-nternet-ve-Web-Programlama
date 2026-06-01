@@ -1,3 +1,11 @@
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
 
 function formatDate(dateStr) {
     return new Date(dateStr).toLocaleDateString('tr-TR', {
